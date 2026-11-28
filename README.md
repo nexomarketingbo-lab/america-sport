@@ -54,7 +54,6 @@ Para no gastar créditos de IA, el número +591 57358527 está atendido por **"A
   | polera, short, buzo, calza, chamarra, conjunto | Ropa |
   | pelota, balón | Balones |
   | mochila, gorra, guantes, canilleras… | Accesorios |
-  | QR, pago, tarjeta, efectivo | Pago por QR |
   | cambio, devolución, garantía | Política de cambios |
   | envío, delivery, provincia, Cochabamba, La Paz… | "Sí hacemos envíos" + **aviso al encargado** + asesor |
   | asesor, persona, humano, reclamo | **Aviso al encargado** + asesor |

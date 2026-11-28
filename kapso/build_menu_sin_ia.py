@@ -43,8 +43,6 @@ EXTRAS = [  # id, nombre, texto
     ("catalogo", "Catálogo",
      f"🛒 *Catálogo America Sport*\nTodos los productos con precios, colores y tallas:\n{WEB}\n\n"
      f"• Calzado: {B}?tipo=CALZADO\n• Ropa: {B}?tipo=ROPA\n• Accesorios: {B}?tipo=ACCESORIOS\n• Ofertas 🔥: {B}?oferta=1"),
-    ("pagos", "Formas de pago",
-     "💳 *Formas de pago*\nEl pago es por *QR*. Cuando un asesor confirme tu modelo y talla, te envía el QR para pagar 🙌"),
     ("cambios", "Cambios y devoluciones",
      "🔄 *Cambios*\nPuedes cambiar tu producto por otro modelo *cualquier tarde* en la tienda (sin uso, con etiqueta y comprobante).\n"
      "No hacemos devoluciones de dinero."),

@@ -1,6 +1,6 @@
 // Router del bot SIN IA de America Sport (nodo "decide" en modo función). No usa créditos de IA.
 // - Opción del menú tocada (reply_option_id) → esa sección.
-// - Palabras clave (ubicación, horario, catálogo, ofertas, envíos, pagos, cambios, calzado, ropa, balones…) → esa respuesta.
+// - Palabras clave (ubicación, horario, catálogo, ofertas, envíos, cambios, calzado, ropa, balones…) → esa respuesta.
 // - "menú", "hola", "inicio"… → volver a mostrar el menú.
 // - Cualquier otra cosa (texto, foto, audio, enlace) → "asesor": avisa al encargado y pasa a humano.
 // - Sin respuesta (timeout de la espera) → un seguimiento; si ya hubo uno → "cerrar".
@@ -12,7 +12,6 @@ const OPCIONES = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "a
 const PALABRAS_CLAVE = [
   ["asesor", /\b(asesor|asesora|humano|persona|vendedor|vendedora|atencion|hablar con alguien|operador|reclamo|queja)\b/],
   ["envios", /\b(envio|envios|envian|enviar|envias|delivery|domicilio|provincia|provincias|departamento|departamentos|encomienda|cochabamba|la paz|el alto|sucre|tarija|oruro|potosi|beni|pando|trinidad|cobija|montero|warnes)\b/],
-  ["pagos", /\b(qr|pago|pagos|pagar|tarjeta|efectivo|transferencia|deposito)\b/],
   ["cambios", /\b(cambio|cambios|cambiar|devolucion|devoluciones|devolver|garantia)\b/],
   ["ubicacion", /\b(ubicacion|ubicados|ubicadas|ubican|direccion|donde estan|donde queda|donde quedan|donde es|mapa|local|tienda fisica|como llego|horario|horarios|hora|abren|abierto|cierran|atienden|domingo)\b/],
   ["ofertas", /\b(oferta|ofertas|ofretas|descuento|descuentos|black|friday|promo|promocion|promociones|rebaja|rebajas|liquidacion)\b/],

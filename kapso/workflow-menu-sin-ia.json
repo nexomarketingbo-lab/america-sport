@@ -74,10 +74,6 @@
                   "description": "catalogo"
                 },
                 {
-                  "label": "pagos",
-                  "description": "pagos"
-                },
-                {
                   "label": "cambios",
                   "description": "cambios"
                 },
@@ -246,10 +242,6 @@
                 {
                   "label": "catalogo",
                   "description": "catalogo"
-                },
-                {
-                  "label": "pagos",
-                  "description": "pagos"
                 },
                 {
                   "label": "cambios",
@@ -438,26 +430,11 @@
           }
         },
         {
-          "id": "t_pagos",
-          "type": "flow-node",
-          "position": {
-            "x": 1350,
-            "y": 310
-          },
-          "data": {
-            "node_type": "send_text",
-            "display_name": "Formas de pago",
-            "config": {
-              "message": "💳 *Formas de pago*\nEl pago es por *QR*. Cuando un asesor confirme tu modelo y talla, te envía el QR para pagar 🙌\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
-            }
-          }
-        },
-        {
           "id": "t_cambios",
           "type": "flow-node",
           "position": {
             "x": 1350,
-            "y": 400
+            "y": 310
           },
           "data": {
             "node_type": "send_text",
@@ -655,11 +632,6 @@
         },
         {
           "source": "ruta_inicio",
-          "target": "t_pagos",
-          "label": "pagos"
-        },
-        {
-          "source": "ruta_inicio",
           "target": "t_cambios",
           "label": "cambios"
         },
@@ -800,11 +772,6 @@
         },
         {
           "source": "ruta",
-          "target": "t_pagos",
-          "label": "pagos"
-        },
-        {
-          "source": "ruta",
           "target": "t_cambios",
           "label": "cambios"
         },
@@ -820,11 +787,6 @@
         },
         {
           "source": "t_catalogo",
-          "target": "espera",
-          "label": "next"
-        },
-        {
-          "source": "t_pagos",
           "target": "espera",
           "label": "next"
         },

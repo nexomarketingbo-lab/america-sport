@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const code = fs.readFileSync(new URL("../kapso/functions/menu-sin-ia/index.js", import.meta.url), "utf8");
 const handler = new Function(`${code}; return handler;`)();
-const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "calzado", "balones", "catalogo", "pagos", "cambios", "ubicacion", "envios", "gracias", "asesor", "menu", "sin_respuesta", "cerrar"];
+const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "calzado", "balones", "catalogo", "cambios", "ubicacion", "envios", "gracias", "asesor", "menu", "sin_respuesta", "cerrar"];
 const msg = (m) => ({ available_edges: edges, whatsapp_context: { conversation: { contact_name: "Juan Pérez" }, messages: [{ direction: "outbound", content: "menu" }, { direction: "inbound", ...m }] } });
 const casos = [
   [msg({ content: "Selected: Calzado hombre", reply_option_id: "calzado_hombre" }), "calzado_hombre"],
@@ -22,7 +22,7 @@ casos.push([inicio("¿Cuáles son los modelos de poleras disponibles?"), "anunci
 const palabras = [
   ["Buenas tardes, su ubicación por favor", "ubicacion"], ["Dirección xfavor", "ubicacion"], ["Me puede mandar mapa de ubicación", "ubicacion"],
   ["a qué hora abren el domingo?", "ubicacion"], ["Asen envios a provincias", "envios"], ["envían a Cochabamba?", "envios"],
-  ["se puede pagar con QR?", "pagos"], ["puedo cambiar si no me queda?", "cambios"], ["Precio de las chinelas", "calzado"],
+  ["se puede pagar con QR?", "asesor"], ["puedo cambiar si no me queda?", "cambios"], ["Precio de las chinelas", "calzado"],
   ["Los que están con descuento?", "ofertas"], ["Me puede pasar su catálogo de descuentos", "ofertas"], ["tienen catálogo", "catalogo"],
   ["El precio de los zapatos", "calzado"], ["zapatillas para mujer", "calzado_mujer"], ["chuteras para niño", "calzado_ninos"],
   ["tenis de hombre talla 42", "calzado_hombre"], ["poleras de la selección", "ropa"], ["balones de fútbol", "balones"],
