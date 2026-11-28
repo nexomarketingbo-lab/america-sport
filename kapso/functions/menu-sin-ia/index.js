@@ -1,7 +1,9 @@
 // Router del bot SIN IA de America Sport (nodo "decide" en modo función). No usa créditos de IA.
 // - Opción del menú tocada (reply_option_id) → esa sección.
 // - Palabras clave (ubicación, horario, catálogo, ofertas, envíos, cambios, calzado, ropa, balones…) → esa respuesta.
-// - "menú", "hola", "inicio"… → volver a mostrar el menú.
+// - "menú", "opciones" → menú. "hola" → saludo corto (no se repite la bienvenida).
+// - Cliente que vuelve a escribir: no se repite la bienvenida ni el anuncio.
+// - Recordatorio por falta de respuesta: uno solo por cliente.
 // - Cualquier otra cosa (texto, foto, audio, enlace) → "asesor": avisa al encargado y pasa a humano.
 // - Sin respuesta (timeout de la espera) → un seguimiento; si ya hubo uno → "cerrar".
 // - Al inicio (edges: anuncio / menu): el mensaje predeterminado del anuncio → "anuncio" (tenis).
@@ -38,7 +40,9 @@ function palabraClave(texto, edges) {
 // Texto predeterminado del anuncio de Meta (el video muestra poleras, balones y tenis): se responde con ofertas y esas categorías.
 // Incluye el texto viejo ("modelos de poleras disponibles") y el nuevo ("más información de las ofertas disponibles").
 const MENSAJE_ANUNCIO = /modelos de poleras disponibles|informaci[oó]n de las ofertas|ofertas disponibles/i;
-const VOLVER_AL_MENU = /^(men[uú]|hola|holi|buenas|buen[oa]s (d[ií]as|tardes|noches)|inicio|opciones|volver)(?=$|[\s!.,?¡¿])/iu;
+const PIDE_MENU = /^(men[uú]|inicio|opciones|volver|ver opciones)(?=$|[\s!.,?¡¿])/iu;
+const SALUDO = /^(hola+|holi|ola|buenas|buen[oa]s (d[ií]as|tardes|noches)|que tal|qué tal|hey)(?=$|[\s!.,?¡¿])/iu;
+const TEXTO_RECORDATORIO = "¿Encontraste lo que buscabas?";
 
 function limpiar(texto) {
   // Meta no acepta saltos de línea, tabs ni más de 4 espacios seguidos en los parámetros de plantilla.
@@ -52,6 +56,20 @@ function ultimoMensajeDelCliente(body) {
   const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
   for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].direction === "inbound") return msgs[i];
   return null;
+}
+
+function mensajesDelBot(body) {
+  const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
+  return msgs.filter((m) => m.direction === "outbound");
+}
+
+// ¿El cliente ya habló antes con la tienda o el bot? (hay mensajes enviados en el historial)
+function esClienteQueVuelve(body) {
+  return mensajesDelBot(body).length > 0;
+}
+
+function yaRecibioRecordatorio(body) {
+  return mensajesDelBot(body).some((m) => String(m.content || "").includes(TEXTO_RECORDATORIO));
 }
 
 function motivoReanudacion(body) {
@@ -80,16 +98,23 @@ async function handler(request, env) {
   if (edges.includes("anuncio")) {
     const m = ultimoMensajeDelCliente(body);
     const t = (m && m.content) || vars.last_user_input || "";
-    if (MENSAJE_ANUNCIO.test(t)) return responder("anuncio");
+    const vuelve = esClienteQueVuelve(body);
+    if (MENSAJE_ANUNCIO.test(t) && !vuelve) return responder("anuncio");
     const clave = palabraClave(t, edges);
     if (clave === "asesor" || clave === "envios")
       return responder(clave, { seguimientos: 0, aviso_mensaje: limpiar(t), cliente_nombre: nombreDelCliente(body) });
-    return responder(clave && clave !== "gracias" ? clave : "menu", { seguimientos: 0 });
+    if (clave && clave !== "gracias") return responder(clave, { seguimientos: 0 });
+    if (!vuelve) return responder("menu", { seguimientos: 0 });
+    // Cliente que vuelve: no repetir el saludo de bienvenida.
+    if (PIDE_MENU.test(t.trim())) return responder("menu", { seguimientos: 0 });
+    if (SALUDO.test(t.trim()) || clave === "gracias") return responder(clave === "gracias" ? "gracias" : "saludo_corto", { seguimientos: 0 });
+    return responder("asesor", { seguimientos: 0, aviso_mensaje: limpiar(t), cliente_nombre: nombreDelCliente(body) });
   }
 
   if (motivoReanudacion(body) === "timeout") {
     const n = Number(vars.seguimientos || 0);
-    return n >= 1 ? responder("cerrar") : responder("sin_respuesta", { seguimientos: n + 1 });
+    if (n >= 1 || yaRecibioRecordatorio(body)) return responder("cerrar");
+    return responder("sin_respuesta", { seguimientos: n + 1 });
   }
 
   const msg = ultimoMensajeDelCliente(body);
@@ -103,7 +128,8 @@ async function handler(request, env) {
   if (clave === "asesor" || clave === "envios")
     return responder(clave, { seguimientos: 0, aviso_mensaje: limpiar(texto), cliente_nombre: nombreDelCliente(body) });
   if (clave) return responder(clave, { seguimientos: 0 });
-  if (VOLVER_AL_MENU.test(String(texto).trim())) return responder("menu", { seguimientos: 0 });
+  if (PIDE_MENU.test(String(texto).trim())) return responder("menu", { seguimientos: 0 });
+  if (SALUDO.test(String(texto).trim())) return responder("saludo_corto", { seguimientos: 0 });
 
   return responder("asesor", { seguimientos: 0, aviso_mensaje: limpiar(texto), cliente_nombre: nombreDelCliente(body) });
 }

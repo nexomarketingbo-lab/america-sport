@@ -58,7 +58,9 @@ Para no gastar créditos de IA, el número +591 57358527 está atendido por **"A
   | envío, delivery, provincia, Cochabamba, La Paz… | "Sí hacemos envíos" + **aviso al encargado** + asesor |
   | asesor, persona, humano, reclamo | **Aviso al encargado** + asesor |
   | gracias, ok, listo, 👍 | "¡Con gusto!" |
-- Lo que no coincide con nada → aviso al encargado + asesor (regla fija). "menú" / "hola" → menú. Sin respuesta en 2 h → un seguimiento; luego se cierra.
+- Lo que no coincide con nada → aviso al encargado + asesor (regla fija). "menú" → menú; "hola" → saludo corto.
+- **Cliente que vuelve** (ya hay mensajes del bot en el historial): no se repite la bienvenida ni la respuesta al anuncio.
+- **Recordatorio:** sin respuesta en 2 h → uno solo por cliente; luego se cierra.
 - Prueba: `node tests/probar_menu_sin_ia.mjs`.
 
 El agente con IA (abajo) sigue guardado en Kapso con su disparador **apagado**. Para volver a usarlo: activar su disparador y apagar el del menú sin IA (solo uno puede estar activo por número).

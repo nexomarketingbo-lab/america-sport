@@ -49,6 +49,7 @@ EXTRAS = [  # id, nombre, texto
 ]
 ENVIOS = ("🚚 ¡Sí hacemos envíos! Dentro de Santa Cruz y a otros departamentos. El costo y el tiempo dependen del destino: "
           "enseguida un asesor de America Sport se comunicará contigo para confirmarlo 🙌\n" + HORARIO)
+SALUDO_CORTO = "¡Hola de nuevo! 👋 ¿En qué te ayudamos? Cuéntanos tu consulta o escribe *menú* para ver las opciones."
 GRACIAS = "¡Con gusto! 🙌 Si necesitas algo más, escribe *menú* o mándanos tu consulta."
 UBICACION = ("📍 *America Sport*\nCalle Colón #130, Santa Cruz de la Sierra\nhttps://maps.app.goo.gl/MiKgaevYmwHoAXeU9\n\n"
              f"🕘 {HORARIO}\n\nEscribe *menú* para ver otras opciones.")
@@ -77,8 +78,8 @@ filas = [{"id": s[0], "title": s[1], "description": s[2]} for s in SECCIONES] + 
     {"id": "asesor", "title": "Hablar con un asesor", "description": "Te atiende una persona de la tienda"},
 ]
 etiquetas = ([s[0] for s in SECCIONES] + [e[0] for e in EXTRAS]
-             + ["ubicacion", "envios", "gracias", "asesor", "menu", "sin_respuesta", "cerrar"])
-etiquetas_inicio = ["anuncio"] + [e for e in etiquetas if e not in ("sin_respuesta", "cerrar", "gracias")]
+             + ["ubicacion", "envios", "gracias", "saludo_corto", "asesor", "menu", "sin_respuesta", "cerrar"])
+etiquetas_inicio = ["anuncio"] + [e for e in etiquetas if e not in ("sin_respuesta", "cerrar")]
 
 nodes = [
     nodo("start", "start", 0, 300, "Inicio", {}),
@@ -99,6 +100,7 @@ nodes = [
     *[texto(f"t_{e[0]}", 1350, 40 + i * 90, e[1], e[2] + CIERRE) for i, e in enumerate(EXTRAS)],
     texto("t_envios", 1050, 940, "Envíos (avisa a un asesor)", ENVIOS),
     texto("t_gracias", 1350, 600, "Gracias", GRACIAS),
+    texto("t_saludo_corto", 1350, 700, "Saludo corto (cliente que vuelve)", SALUDO_CORTO),
     texto("t_seguimiento", 1050, 700, "Seguimiento", SEGUIMIENTO),
     texto("t_asesor", 1050, 820, "Un asesor te contacta", ASESOR),
     nodo("aviso_encargado", "send_template", 1350, 820, "Aviso al encargado", {
@@ -113,7 +115,8 @@ nodes = [
     nodo("pasar_a_humano", "handoff", 1650, 820, "Pasa a un asesor", {"reason": "Consulta para un asesor"}),
 ]
 DESTINO = {**{s[0]: f"t_{s[0]}" for s in SECCIONES}, **{e[0]: f"t_{e[0]}" for e in EXTRAS},
-           "ubicacion": "t_ubicacion", "envios": "t_envios", "asesor": "t_asesor"}
+           "ubicacion": "t_ubicacion", "envios": "t_envios", "asesor": "t_asesor",
+           "gracias": "t_gracias", "saludo_corto": "t_saludo_corto"}
 edges = [
     {"source": "start", "target": "ruta_inicio", "label": "next"},
     {"source": "ruta_inicio", "target": "t_anuncio", "label": "anuncio"},
@@ -134,6 +137,8 @@ edges = [
     *[{"source": f"t_{e[0]}", "target": "espera", "label": "next"} for e in EXTRAS],
     {"source": "ruta", "target": "t_gracias", "label": "gracias"},
     {"source": "t_gracias", "target": "espera", "label": "next"},
+    {"source": "ruta", "target": "t_saludo_corto", "label": "saludo_corto"},
+    {"source": "t_saludo_corto", "target": "espera", "label": "next"},
     {"source": "ruta", "target": "t_envios", "label": "envios"},
     {"source": "t_envios", "target": "aviso_encargado", "label": "next"},
     {"source": "t_asesor", "target": "aviso_encargado", "label": "next"},

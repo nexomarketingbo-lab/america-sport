@@ -86,6 +86,14 @@
                   "description": "envios"
                 },
                 {
+                  "label": "gracias",
+                  "description": "gracias"
+                },
+                {
+                  "label": "saludo_corto",
+                  "description": "saludo corto"
+                },
+                {
                   "label": "asesor",
                   "description": "asesor"
                 },
@@ -258,6 +266,10 @@
                 {
                   "label": "gracias",
                   "description": "gracias"
+                },
+                {
+                  "label": "saludo_corto",
+                  "description": "saludo corto"
                 },
                 {
                   "label": "asesor",
@@ -475,6 +487,21 @@
           }
         },
         {
+          "id": "t_saludo_corto",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 700
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Saludo corto (cliente que vuelve)",
+            "config": {
+              "message": "¡Hola de nuevo! 👋 ¿En qué te ayudamos? Cuéntanos tu consulta o escribe *menú* para ver las opciones."
+            }
+          }
+        },
+        {
           "id": "t_seguimiento",
           "type": "flow-node",
           "position": {
@@ -647,6 +674,16 @@
         },
         {
           "source": "ruta_inicio",
+          "target": "t_gracias",
+          "label": "gracias"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_saludo_corto",
+          "label": "saludo_corto"
+        },
+        {
+          "source": "ruta_inicio",
           "target": "t_asesor",
           "label": "asesor"
         },
@@ -802,6 +839,16 @@
         },
         {
           "source": "t_gracias",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_saludo_corto",
+          "label": "saludo_corto"
+        },
+        {
+          "source": "t_saludo_corto",
           "target": "espera",
           "label": "next"
         },
