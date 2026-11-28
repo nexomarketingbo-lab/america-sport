@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const code = fs.readFileSync(new URL("../kapso/functions/menu-sin-ia/index.js", import.meta.url), "utf8");
 const handler = new Function(`${code}; return handler;`)();
-const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "ubicacion", "asesor", "menu", "sin_respuesta", "cerrar"];
+const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "calzado", "balones", "catalogo", "pagos", "cambios", "ubicacion", "envios", "gracias", "asesor", "menu", "sin_respuesta", "cerrar"];
 const msg = (m) => ({ available_edges: edges, whatsapp_context: { conversation: { contact_name: "Juan Pérez" }, messages: [{ direction: "outbound", content: "menu" }, { direction: "inbound", ...m }] } });
 const casos = [
   [msg({ content: "Selected: Calzado hombre", reply_option_id: "calzado_hombre" }), "calzado_hombre"],
@@ -10,13 +10,25 @@ const casos = [
   [msg({ content: "Selected: Hablar con un asesor", reply_option_id: "asesor" }), "asesor"],
   [msg({ content: "Menú" }), "menu"],
   [msg({ content: "hola buenas tardes" }), "menu"],
-  [msg({ content: "tienen las nike air max en 40?" }), "asesor"],
+  [msg({ content: "tienen las nike air max en 40?" }), "calzado"],
+  [msg({ content: "quiero hablar con un asesor" }), "asesor"],
+  [msg({ content: "necesito una respuesta sobre mi pedido de ayer" }), "asesor"],
   [msg({ content: "Este en 40 Image attached (image.jpeg) URL: https://x" }), "asesor"],
   [{ available_edges: edges, execution_context: { system: { last_resume: { reason: "timeout" } }, vars: {} } }, "sin_respuesta"],
   [{ available_edges: edges, execution_context: { system: { last_resume: { reason: "timeout" } }, vars: { seguimientos: 1 } } }, "cerrar"],
 ];
-const inicio = (c) => ({ available_edges: ["anuncio", "menu"], whatsapp_context: { messages: [{ direction: "inbound", content: c }] } });
-casos.push([inicio("¿Cuáles son los modelos de poleras disponibles?"), "anuncio"], [inicio("¿Me pueden mandar más información de las ofertas disponibles?"), "anuncio"], [inicio("Me pueden mandar mas informacion de las ofretas disponibles?"), "menu"], [inicio("Hola"), "menu"], [inicio("precio de las chinelas"), "menu"]);
+const inicio = (c) => ({ available_edges: ["anuncio", ...edges.filter((e) => !["sin_respuesta", "cerrar", "gracias"].includes(e))], whatsapp_context: { messages: [{ direction: "inbound", content: c }] } });
+casos.push([inicio("¿Cuáles son los modelos de poleras disponibles?"), "anuncio"], [inicio("¿Me pueden mandar más información de las ofertas disponibles?"), "anuncio"], [inicio("Me pueden mandar mas informacion de las ofretas disponibles?"), "ofertas"], [inicio("Hola"), "menu"], [inicio("precio de las chinelas"), "calzado"]);
+const palabras = [
+  ["Buenas tardes, su ubicación por favor", "ubicacion"], ["Dirección xfavor", "ubicacion"], ["Me puede mandar mapa de ubicación", "ubicacion"],
+  ["a qué hora abren el domingo?", "ubicacion"], ["Asen envios a provincias", "envios"], ["envían a Cochabamba?", "envios"],
+  ["se puede pagar con QR?", "pagos"], ["puedo cambiar si no me queda?", "cambios"], ["Precio de las chinelas", "calzado"],
+  ["Los que están con descuento?", "ofertas"], ["Me puede pasar su catálogo de descuentos", "ofertas"], ["tienen catálogo", "catalogo"],
+  ["El precio de los zapatos", "calzado"], ["zapatillas para mujer", "calzado_mujer"], ["chuteras para niño", "calzado_ninos"],
+  ["tenis de hombre talla 42", "calzado_hombre"], ["poleras de la selección", "ropa"], ["balones de fútbol", "balones"],
+  ["mochilas", "accesorios"], ["su página web?", "catalogo"], ["gracias!", "gracias"], ["Porfavor", "asesor"],
+];
+for (const [t, e] of palabras) casos.push([msg({ content: t }), e]);
 let fallas = 0;
 for (const [body, esperado] of casos) {
   const j = await (await handler(new Request("http://l", { method: "POST", body: JSON.stringify(body) }))).json();

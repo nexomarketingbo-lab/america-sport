@@ -44,7 +44,22 @@ Contenido del asistente virtual de **America Sport** (tienda de ropa deportiva) 
 Para no gastar créditos de IA, el número +591 57358527 está atendido por **"America Sport - Menú sin IA"** (`kapso/build_menu_sin_ia.py` → `kapso/workflow-menu-sin-ia.json`, función `kapso/functions/menu-sin-ia`):
 - Menú en lista (calzado hombre / mujer / niños, ropa, accesorios, ofertas, ubicación, asesor) → enlace a esa sección de la web.
 - Cualquier mensaje que no sea una opción (texto, foto, enlace) → "Enseguida un asesor se comunicará contigo" + aviso al encargado (+591 75389125) + pasa a humano.
-- "menú" / "hola" → vuelve a mostrar el menú. Sin respuesta en 2 h → un seguimiento; luego se cierra.
+- **Palabras clave** (en `kapso/functions/menu-sin-ia/index.js`, `PALABRAS_CLAVE`), también en el primer mensaje:
+  | Si escribe… | Responde |
+  |---|---|
+  | ubicación, dirección, mapa, dónde están, horario, abren, domingo | Dirección, mapa y horarios |
+  | catálogo, página, web, link, precio, cuánto, tallas, modelos | Catálogo completo con secciones |
+  | oferta, descuento, Black Friday, promo, rebaja | Ofertas |
+  | zapatillas, tenis, chuteras, sandalias, crocs, Nike, Adidas… (+ hombre / mujer / niño) | Calzado (o de ese género) |
+  | polera, short, buzo, calza, chamarra, conjunto | Ropa |
+  | pelota, balón | Balones |
+  | mochila, gorra, guantes, canilleras… | Accesorios |
+  | QR, pago, tarjeta, efectivo | Pago por QR |
+  | cambio, devolución, garantía | Política de cambios |
+  | envío, delivery, provincia, Cochabamba, La Paz… | "Sí hacemos envíos" + **aviso al encargado** + asesor |
+  | asesor, persona, humano, reclamo | **Aviso al encargado** + asesor |
+  | gracias, ok, listo, 👍 | "¡Con gusto!" |
+- Lo que no coincide con nada → aviso al encargado + asesor (regla fija). "menú" / "hola" → menú. Sin respuesta en 2 h → un seguimiento; luego se cierra.
 - Prueba: `node tests/probar_menu_sin_ia.mjs`.
 
 El agente con IA (abajo) sigue guardado en Kapso con su disparador **apagado**. Para volver a usarlo: activar su disparador y apagar el del menú sin IA (solo uno puede estar activo por número).

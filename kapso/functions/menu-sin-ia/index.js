@@ -1,11 +1,41 @@
 // Router del bot SIN IA de America Sport (nodo "decide" en modo función). No usa créditos de IA.
 // - Opción del menú tocada (reply_option_id) → esa sección.
+// - Palabras clave (ubicación, horario, catálogo, ofertas, envíos, pagos, cambios, calzado, ropa, balones…) → esa respuesta.
 // - "menú", "hola", "inicio"… → volver a mostrar el menú.
 // - Cualquier otra cosa (texto, foto, audio, enlace) → "asesor": avisa al encargado y pasa a humano.
 // - Sin respuesta (timeout de la espera) → un seguimiento; si ya hubo uno → "cerrar".
 // - Al inicio (edges: anuncio / menu): el mensaje predeterminado del anuncio → "anuncio" (tenis).
 
 const OPCIONES = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "ubicacion", "asesor"];
+
+// Palabras clave (texto sin tildes y en minúsculas). El orden importa: la primera que coincide gana.
+const PALABRAS_CLAVE = [
+  ["asesor", /\b(asesor|asesora|humano|persona|vendedor|vendedora|atencion|hablar con alguien|operador|reclamo|queja)\b/],
+  ["envios", /\b(envio|envios|envian|enviar|envias|delivery|domicilio|provincia|provincias|departamento|departamentos|encomienda|cochabamba|la paz|el alto|sucre|tarija|oruro|potosi|beni|pando|trinidad|cobija|montero|warnes)\b/],
+  ["pagos", /\b(qr|pago|pagos|pagar|tarjeta|efectivo|transferencia|deposito)\b/],
+  ["cambios", /\b(cambio|cambios|cambiar|devolucion|devoluciones|devolver|garantia)\b/],
+  ["ubicacion", /\b(ubicacion|ubicados|ubicadas|ubican|direccion|donde estan|donde queda|donde quedan|donde es|mapa|local|tienda fisica|como llego|horario|horarios|hora|abren|abierto|cierran|atienden|domingo)\b/],
+  ["ofertas", /\b(oferta|ofertas|ofretas|descuento|descuentos|black|friday|promo|promocion|promociones|rebaja|rebajas|liquidacion)\b/],
+  ["balones", /\b(pelota|pelotas|balon|balones)\b/],
+  ["calzado_ninos", /\b(zapatilla|zapatillas|tenis|tennis|calzado|calzados|zapato|zapatos|chutera|chuteras|botin|botines|sandalia|sandalias|crocs|chinela|chinelas)\b.*\b(nino|ninos|nina|ninas|infantil|kids|bebe|escolar)\b|\b(nino|ninos|nina|ninas|infantil|kids|bebe|escolar)\b.*\b(zapatilla|zapatillas|tenis|tennis|calzado|zapato|zapatos|chutera|chuteras|botin|sandalia|sandalias|crocs|chinela|chinelas)\b/],
+  ["calzado_mujer", /\b(zapatilla|zapatillas|tenis|tennis|calzado|calzados|zapato|zapatos|sandalia|sandalias|crocs|chinela|chinelas|botin|botines)\b.*\b(mujer|mujeres|dama|damas|chica|femenino)\b|\b(mujer|mujeres|dama|damas|chica|femenino)\b.*\b(zapatilla|zapatillas|tenis|tennis|calzado|zapato|zapatos|sandalia|sandalias|crocs|chinela|chinelas|botin)\b/],
+  ["calzado_hombre", /\b(zapatilla|zapatillas|tenis|tennis|calzado|calzados|zapato|zapatos|chutera|chuteras|botin|botines|sandalia|sandalias|chinela|chinelas)\b.*\b(hombre|hombres|varon|caballero|masculino)\b|\b(hombre|hombres|varon|caballero|masculino)\b.*\b(zapatilla|zapatillas|tenis|tennis|calzado|zapato|zapatos|chutera|chuteras|botin|sandalia|chinela)\b/],
+  ["calzado", /\b(zapatilla|zapatillas|tenis|tennis|calzado|calzados|zapato|zapatos|chutera|chuteras|botin|botines|sandalia|sandalias|crocs|chinela|chinelas|nike|adidas|puma|reebok|asics|vans|fila|new balance|under armour|umbro|penalty|olympikus)\b/],
+  ["ropa", /\b(ropa|polera|poleras|camiseta|camisetas|short|shorts|buzo|buzos|calza|calzas|chamarra|chamarras|conjunto|conjuntos|pantalon|pantalones|bermuda|bermudas|blusa|blusas|medias|polo|polos)\b/],
+  ["accesorios", /\b(accesorio|accesorios|mochila|mochilas|gorra|gorras|gorro|guante|guantes|canillera|canilleras|rodillera|rodilleras|bolso|bolsos|botella|botellas|mancuerna|mancuernas|pesas|raqueta|raquetas|lentes|reloj|relojes)\b/],
+  ["catalogo", /\b(catalogo|catalogos|pagina|web|link|enlace|sitio|modelos|productos|precio|precios|cuanto|cuesta|costo|tallas|talla|stock|disponible|disponibles|que tienen|que hay)\b/],
+  ["gracias", /^(gracias|muchas gracias|ok|okay|okey|vale|listo|perfecto|genial|excelente|buenisimo|dale|bueno|👍|🙏|❤️)[\s!.]*$/],
+];
+
+function normalizar(texto) {
+  return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function palabraClave(texto, edges) {
+  const t = normalizar(texto);
+  for (const [edge, re] of PALABRAS_CLAVE) if (edges.includes(edge) && re.test(t)) return edge;
+  return null;
+}
 // Texto predeterminado del anuncio de Meta (el video muestra poleras, balones y tenis): se responde con ofertas y esas categorías.
 // Incluye el texto viejo ("modelos de poleras disponibles") y el nuevo ("más información de las ofertas disponibles").
 const MENSAJE_ANUNCIO = /modelos de poleras disponibles|informaci[oó]n de las ofertas|ofertas disponibles/i;
@@ -51,7 +81,11 @@ async function handler(request, env) {
   if (edges.includes("anuncio")) {
     const m = ultimoMensajeDelCliente(body);
     const t = (m && m.content) || vars.last_user_input || "";
-    return responder(MENSAJE_ANUNCIO.test(t) ? "anuncio" : "menu");
+    if (MENSAJE_ANUNCIO.test(t)) return responder("anuncio");
+    const clave = palabraClave(t, edges);
+    if (clave === "asesor" || clave === "envios")
+      return responder(clave, { seguimientos: 0, aviso_mensaje: limpiar(t), cliente_nombre: nombreDelCliente(body) });
+    return responder(clave && clave !== "gracias" ? clave : "menu", { seguimientos: 0 });
   }
 
   if (motivoReanudacion(body) === "timeout") {
@@ -66,6 +100,10 @@ async function handler(request, env) {
   }
 
   const texto = (msg && msg.content) || vars.last_user_input || "";
+  const clave = palabraClave(texto, edges);
+  if (clave === "asesor" || clave === "envios")
+    return responder(clave, { seguimientos: 0, aviso_mensaje: limpiar(texto), cliente_nombre: nombreDelCliente(body) });
+  if (clave) return responder(clave, { seguimientos: 0 });
   if (VOLVER_AL_MENU.test(String(texto).trim())) return responder("menu", { seguimientos: 0 });
 
   return responder("asesor", { seguimientos: 0, aviso_mensaje: limpiar(texto), cliente_nombre: nombreDelCliente(body) });
