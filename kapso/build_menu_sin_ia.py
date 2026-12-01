@@ -14,6 +14,7 @@ ENCARGADO = "59175389125"
 PLANTILLA_AVISO_ENCARGADO = "8223f293-6de1-4305-bb7a-e1caf35d5f0e"  # aviso_encargado_pedido
 # El aviso por plantilla de WhatsApp cuesta por mensaje. Desactivado: el personal se entera por correo
 # (notificación "Workflow handoff" de Kapso) y responde desde la bandeja (Inbox embed) del número.
+FUNCION_PANEL_AVISOS = "caf03b84-6cc3-4dfd-8774-c73175018afa"  # kapso/functions/panel-avisos → panel de Google
 USAR_AVISO_PLANTILLA = __import__("os").environ.get("USAR_AVISO_PLANTILLA", "0") == "1"
 WEB = "https://americasportbolivia.com"
 B = f"{WEB}/index.php"
@@ -115,6 +116,9 @@ nodes = [
             {"type": "text", "parameter_name": "detalle", "text": "Ver el chat"},
             {"type": "text", "parameter_name": "enlace", "text": WEB},
         ]}]})] if USAR_AVISO_PLANTILLA else []),
+    # Cliente interesado → guardar aviso en el panel del personal (gratis, en vez del WhatsApp pagado)
+    nodo("guardar_aviso", "function", 1650, 700, "Aviso al panel del personal", {
+        "function_id": FUNCION_PANEL_AVISOS, "save_response_to": "resultado_aviso"}),
     nodo("pasar_a_humano", "handoff", 1650, 820, "Pasa a un asesor", {"reason": "Consulta para un asesor"}),
 ]
 DESTINO = {**{s[0]: f"t_{s[0]}" for s in SECCIONES}, **{e[0]: f"t_{e[0]}" for e in EXTRAS},
@@ -143,10 +147,11 @@ edges = [
     {"source": "ruta", "target": "t_saludo_corto", "label": "saludo_corto"},
     {"source": "t_saludo_corto", "target": "espera", "label": "next"},
     {"source": "ruta", "target": "t_envios", "label": "envios"},
-    {"source": "t_envios", "target": "aviso_encargado" if USAR_AVISO_PLANTILLA else "pasar_a_humano", "label": "next"},
+    {"source": "t_envios", "target": "aviso_encargado" if USAR_AVISO_PLANTILLA else "guardar_aviso", "label": "next"},
     *([{"source": "t_asesor", "target": "aviso_encargado", "label": "next"},
        {"source": "aviso_encargado", "target": "pasar_a_humano", "label": "next"}] if USAR_AVISO_PLANTILLA
-      else [{"source": "t_asesor", "target": "pasar_a_humano", "label": "next"}]),
+      else [{"source": "t_asesor", "target": "guardar_aviso", "label": "next"}]),
+    {"source": "guardar_aviso", "target": "pasar_a_humano", "label": "next"},
 ]
 wf = {"workflow": {"name": "America Sport - Menú sin IA", "slug": "america-sport-menu-sin-ia",
                    "description": "Bot sin IA: menú con enlaces a la web; consultas libres pasan a un asesor con aviso al encargado.",

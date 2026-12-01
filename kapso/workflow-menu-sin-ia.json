@@ -532,6 +532,22 @@
           }
         },
         {
+          "id": "guardar_aviso",
+          "type": "flow-node",
+          "position": {
+            "x": 1650,
+            "y": 700
+          },
+          "data": {
+            "node_type": "function",
+            "display_name": "Aviso al panel del personal",
+            "config": {
+              "function_id": "caf03b84-6cc3-4dfd-8774-c73175018afa",
+              "save_response_to": "resultado_aviso"
+            }
+          }
+        },
+        {
           "id": "pasar_a_humano",
           "type": "flow-node",
           "position": {
@@ -810,11 +826,16 @@
         },
         {
           "source": "t_envios",
-          "target": "pasar_a_humano",
+          "target": "guardar_aviso",
           "label": "next"
         },
         {
           "source": "t_asesor",
+          "target": "guardar_aviso",
+          "label": "next"
+        },
+        {
+          "source": "guardar_aviso",
           "target": "pasar_a_humano",
           "label": "next"
         }

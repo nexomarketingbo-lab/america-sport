@@ -8,7 +8,8 @@
 // 5) POST {panel:true, t, accion:"listar"|"atendido", id} → lo usa la página del panel alojada aparte
 //    (la URL /invoke de Kapso solo acepta POST, así que la página no puede servirse desde aquí).
 //
-// Secretos de la función: PANEL_TOKEN (clave larga que va en el enlace del panel).
+// Secretos de la función: PANEL_TOKEN (clave larga que va en el enlace del panel),
+// AVISOS_URL (URL /exec del panel de Google Apps Script) y AVISOS_CLAVE (la CLAVE de Code.gs).
 // Solo se aceptan avisos de los workflows de WORKFLOWS_PERMITIDOS.
 
 const WORKFLOWS_PERMITIDOS = [
@@ -68,7 +69,22 @@ async function guardarAviso(body, env) {
     expirationTtl: DIAS_GUARDADO * 86400,
     metadata: { estado: "pendiente" },
   });
-  return json({ vars: { aviso_guardado: true, aviso_id: id } });
+
+  // Reenviar al panel de Google (Apps Script) si está configurado. Nunca hace fallar el flujo.
+  let enviado_google = false;
+  if (env.AVISOS_URL && env.AVISOS_CLAVE) {
+    try {
+      const r = await fetch(env.AVISOS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clave: env.AVISOS_CLAVE, nombre, telefono, consulta, ultimos: msgs }),
+      });
+      const t = await r.text();
+      enviado_google = r.ok && t.includes('"ok":true');
+    } catch (_) {}
+  }
+  return json({ vars: { aviso_guardado: true, aviso_id: id, aviso_google: enviado_google } });
 }
 
 // ---------- 2/3) Leer avisos ----------
