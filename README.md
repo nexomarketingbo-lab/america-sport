@@ -41,6 +41,8 @@ Contenido del asistente virtual de **America Sport** (tienda de ropa deportiva) 
 
 ## Avisos al personal (sin costo)
 - El bot **ya no manda el aviso por plantilla de WhatsApp** (costaba ~USD 0,0113 cada uno). Se reactiva con `USAR_AVISO_PLANTILLA=1 python3 kapso/build_menu_sin_ia.py`.
+- **Panel de clientes interesados (Netlify, gratis):** https://americasport-avisos.netlify.app/?k=CLAVE (la clave del panel se guarda fuera del repo). Código en `netlify-avisos/` (página `public/index.html` + función `netlify/functions/avisos.mjs` con Netlify Blobs). El bot llama a la función de Kapso `kapso/functions/panel-avisos`, que reenvía cada aviso a `POST /api/aviso` (secretos de Kapso `AVISOS_URL` y `AVISOS_CLAVE`; variables de Netlify `AVISOS_CLAVE` y `PANEL_CLAVE`). Publicar: `netlify deploy --prod --site americasport-avisos --dir public --functions netlify/functions`.
+- `google/panel-avisos/` es la versión alternativa con Google Apps Script (no en uso).
 - **Bandeja del personal:** enlace de *Inbox embed* de Kapso (alcance: número +591 57358527, español). El personal lo abre en el celular y responde **como la tienda**, sin cuenta de Kapso. El enlace es secreto: se gestiona en Kapso → Inbox Embeds ("Personal America Sport").
 - **Notificación:** correo automático de Kapso con el evento `workflow.execution_handoff` (cuando el bot pasa la conversación a una persona) a un correo compartido del personal.
 - `kapso/functions/panel-avisos/` es un panel propio alternativo (guarda avisos en KV); no está en uso porque Kapso solo acepta POST en `/invoke` y no envía CORS.
