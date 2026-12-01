@@ -22,6 +22,8 @@ button,.btn{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-we
 .hora{color:var(--muted);font-size:13px;white-space:nowrap}.tel{color:var(--muted);font-size:14px;margin:2px 0 6px}
 .consulta{margin:6px 0}.ult{color:var(--muted);font-size:14px;margin:4px 0 8px;padding-left:10px;border-left:2px solid var(--line)}
 .acciones{display:flex;gap:8px;flex-wrap:wrap}.vacio{text-align:center;color:var(--muted);padding:40px 0}
+.rec{font-size:12px;font-weight:600;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin:4px 0 6px}.tab{flex:1;background:var(--card);color:var(--muted);border:1px solid var(--line)}.tab.activa{background:var(--accent);color:#fff;border-color:var(--accent)}.tab span{background:rgba(127,127,127,.18);border-radius:999px;padding:0 8px;margin-left:4px}
 .nota{color:var(--muted);font-size:13px;margin-top:18px}
 </style>
 </head>
@@ -30,11 +32,12 @@ button,.btn{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-we
 <main>
   <div class="barra">
     <button class="sec" id="sonido">🔔 Activar sonido</button>
-    <button class="sec" id="filtro">Ver: pendientes</button>
+    
     <button class="sec" id="recargar">↻ Actualizar</button>
   </div>
+  <div class="tabs"><button class="tab activa" data-tab="pend">Pendientes <span id="nPend">0</span></button><button class="tab" data-tab="resp">Respondidos <span id="nResp">0</span></button></div>
   <div id="lista"><p class="vacio">Cargando…</p></div>
-  <p class="nota">Se actualiza sola cada 20 segundos. "Escribir por WhatsApp" abre el WhatsApp de este teléfono con el cliente.
+  <p class="nota">Se actualiza sola cada 20 segundos. Al tocar "Escribir por WhatsApp" se abre el chat y el cliente pasa a <b>Respondidos</b>. Se abre el WhatsApp de este teléfono.
     Para responder como la tienda, ábrela en el teléfono de la tienda. Se muestran los avisos de los últimos 7 días.</p>
 </main>
 <script>
@@ -45,17 +48,20 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function beep(){if(!sonidoOn)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.25,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.2);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2)})}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200])}
 function waLink(a){const saludo='Hola'+(a.nombre&&a.nombre!=='Cliente'?' '+a.nombre:'')+', te escribe America Sport 🙌 Vimos tu consulta: '+a.consulta;return 'https://wa.me/'+a.telefono+'?text='+encodeURIComponent(saludo)}
 function pintar(){
-  const pend=avisos.filter(a=>a.estado!=='atendido');
+  const pend=avisos.filter(a=>a.estado!=='atendido'), resp=avisos.filter(a=>a.estado==='atendido');
   document.getElementById('pend').textContent=pend.length+' pendiente'+(pend.length===1?'':'s');
+  document.getElementById('nPend').textContent=pend.length; document.getElementById('nResp').textContent=resp.length;
   document.title=(pend.length?'('+pend.length+') ':'')+'Avisos · America Sport';
-  const ver=soloPend?pend:avisos, el=document.getElementById('lista');
-  if(!ver.length){el.innerHTML='<p class="vacio">'+(soloPend?'No hay clientes pendientes 🎉':'No hay avisos')+'</p>';return}
+  const ver=soloPend?pend:resp, el=document.getElementById('lista');
+  if(!ver.length){el.innerHTML='<p class="vacio">'+(soloPend?'No hay clientes pendientes 🎉':'Todavía no hay respondidos')+'</p>';return}
   el.innerHTML=ver.map(a=>'<div class="card '+(a.estado==='atendido'?'atendido':'')+'">'+
-    '<div class="top"><span class="nombre">'+esc(a.nombre)+'</span><span class="hora">'+esc(fmt.format(new Date(a.fecha)))+'</span></div>'+
+    '<div class="top"><span class="nombre">'+esc(a.nombre)+(a.recuperado?' <span class="rec">📥 Recuperado</span>':'')+'</span><span class="hora">'+esc(fmt.format(new Date(a.fecha)))+'</span></div>'+
     '<div class="tel">+'+esc(a.telefono)+'</div><div class="consulta"><b>Consulta:</b> '+esc(a.consulta)+'</div>'+
     (a.ultimos&&a.ultimos.length?'<div class="ult">'+a.ultimos.map(esc).join('<br>')+'</div>':'')+
-    '<div class="acciones"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink(a)+'">💬 Escribir por WhatsApp</a>'+
-    '<button class="hecho" data-id="'+esc(a.id)+'">'+(a.estado==='atendido'?'↩︎ Marcar pendiente':'✔︎ Atendido')+'</button></div></div>').join('');
+    (a.estado==='atendido'
+      ? '<div class="acciones"><a class="btn sec" target="_blank" rel="noopener" href="'+waLink(a)+'">💬 Abrir chat otra vez</a><button class="hecho" data-id="'+esc(a.id)+'">↩︎ Volver a pendientes</button></div>'
+      : '<div class="acciones"><a class="btn wa" data-wa="'+esc(a.id)+'" target="_blank" rel="noopener" href="'+waLink(a)+'">💬 Escribir por WhatsApp</a><button class="hecho" data-id="'+esc(a.id)+'">✔︎ Ya respondido</button></div>')+
+    '</div>').join('');
 }
 function cargar(){
   if(!CLAVE){document.getElementById('lista').innerHTML='<p class="vacio">Falta la clave en el enlace.</p>';return}
@@ -65,11 +71,17 @@ function cargar(){
     conocidos=ids; avisos=lista; pintar();
   }).catch(function(e){document.getElementById('pend').textContent=(e===401?'clave incorrecta':'sin conexión')});
 }
+function cambiar(id){
+  const a=avisos.find(x=>x.id===id); if(a) a.estado=(a.estado==='atendido'?'pendiente':'atendido'); pintar();
+  fetch('/api/atendido?k='+encodeURIComponent(CLAVE)+'&id='+encodeURIComponent(id),{method:'POST',keepalive:true}).finally(function(){setTimeout(cargar,1500)});
+}
 document.getElementById('lista').addEventListener('click',function(e){
-  const b=e.target.closest('button[data-id]'); if(!b)return; b.disabled=true;
-  fetch('/api/atendido?k='+encodeURIComponent(CLAVE)+'&id='+encodeURIComponent(b.dataset.id),{method:'POST'}).finally(cargar);
+  const wa=e.target.closest('a[data-wa]'); if(wa){ cambiar(wa.dataset.wa); return; }   // deja que el enlace abra WhatsApp
+  const b=e.target.closest('button[data-id]'); if(!b)return; b.disabled=true; cambiar(b.dataset.id);
 });
-document.getElementById('filtro').onclick=function(e){soloPend=!soloPend;e.target.textContent='Ver: '+(soloPend?'pendientes':'todos');pintar()};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activa')); t.classList.add('activa'); soloPend=(t.dataset.tab==='pend'); pintar();
+}});
 document.getElementById('recargar').onclick=cargar;
 document.getElementById('sonido').onclick=function(e){sonidoOn=true;beep();e.target.textContent='🔔 Sonido activado'};
 cargar(); setInterval(cargar,20000);

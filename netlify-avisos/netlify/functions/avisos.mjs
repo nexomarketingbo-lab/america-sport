@@ -29,10 +29,12 @@ async function manejar(req) {
   if (ruta === "/api/aviso" && req.method === "POST") {
     const d = await req.json().catch(() => ({}));
     if (!process.env.AVISOS_CLAVE || d.clave !== process.env.AVISOS_CLAVE) return json({ ok: false, error: "clave" }, 401);
-    const ahora = Date.now();
+    // Avisos recuperados: se acepta la fecha original (hasta 30 días atrás).
+    const f = Number(d.fecha);
+    const ahora = f && f <= Date.now() && f > Date.now() - 30 * 86400000 ? f : Date.now();
     const id = `${String(9999999999999 - ahora).padStart(13, "0")}-${randomUUID().slice(0, 8)}`;
     const aviso = {
-      id, fecha: ahora,
+      id, fecha: ahora, recuperado: !!d.recuperado,
       nombre: texto(d.nombre, 60) || "Cliente",
       telefono: String(d.telefono ?? "").replace(/\D/g, "").slice(0, 15),
       consulta: texto(d.consulta, 400) || "Pidió hablar con un asesor",
