@@ -39,6 +39,12 @@ Contenido del asistente virtual de **America Sport** (tienda de ropa deportiva) 
 - Menú sin IA: cualquier mensaje que no sea una opción del menú → aviso + asesor.
 - Agente con IA: `siguiente = asesor` (dudas, envíos, reclamos, pagos, "hablar con una persona") → aviso + asesor; `siguiente = consulta` (modelo que no existe) → aviso y sigue la conversación. Sin `handoff_to_human`: toda derivación pasa por el aviso.
 
+## Avisos al personal (sin costo)
+- El bot **ya no manda el aviso por plantilla de WhatsApp** (costaba ~USD 0,0113 cada uno). Se reactiva con `USAR_AVISO_PLANTILLA=1 python3 kapso/build_menu_sin_ia.py`.
+- **Bandeja del personal:** enlace de *Inbox embed* de Kapso (alcance: número +591 57358527, español). El personal lo abre en el celular y responde **como la tienda**, sin cuenta de Kapso. El enlace es secreto: se gestiona en Kapso → Inbox Embeds ("Personal America Sport").
+- **Notificación:** correo automático de Kapso con el evento `workflow.execution_handoff` (cuando el bot pasa la conversación a una persona) a un correo compartido del personal.
+- `kapso/functions/panel-avisos/` es un panel propio alternativo (guarda avisos en KV); no está en uso porque Kapso solo acepta POST en `/invoke` y no envía CORS.
+
 ## Bot activo ahora: menú sin IA
 
 Para no gastar créditos de IA, el número +591 57358527 está atendido por **"America Sport - Menú sin IA"** (`kapso/build_menu_sin_ia.py` → `kapso/workflow-menu-sin-ia.json`, función `kapso/functions/menu-sin-ia`):

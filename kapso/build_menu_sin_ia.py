@@ -12,6 +12,9 @@ FUNCION_MENU = "d2535f06-f55f-40d3-8f70-4c737b13e65a"  # kapso/functions/menu-si
 NUMERO_TIENDA = "1362454746955581"          # +591 57358527
 ENCARGADO = "59175389125"
 PLANTILLA_AVISO_ENCARGADO = "8223f293-6de1-4305-bb7a-e1caf35d5f0e"  # aviso_encargado_pedido
+# El aviso por plantilla de WhatsApp cuesta por mensaje. Desactivado: el personal se entera por correo
+# (notificación "Workflow handoff" de Kapso) y responde desde la bandeja (Inbox embed) del número.
+USAR_AVISO_PLANTILLA = __import__("os").environ.get("USAR_AVISO_PLANTILLA", "0") == "1"
 WEB = "https://americasportbolivia.com"
 B = f"{WEB}/index.php"
 CIERRE = ("\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma "
@@ -103,7 +106,7 @@ nodes = [
     texto("t_saludo_corto", 1350, 700, "Saludo corto (cliente que vuelve)", SALUDO_CORTO),
     texto("t_seguimiento", 1050, 700, "Seguimiento", SEGUIMIENTO),
     texto("t_asesor", 1050, 820, "Un asesor te contacta", ASESOR),
-    nodo("aviso_encargado", "send_template", 1350, 820, "Aviso al encargado", {
+    *([nodo("aviso_encargado", "send_template", 1350, 820, "Aviso al encargado", {
         "template_id": PLANTILLA_AVISO_ENCARGADO, "phone_number_id": NUMERO_TIENDA, "to_phone_number": ENCARGADO,
         "parameters": [{"type": "BODY", "parameters": [
             {"type": "text", "parameter_name": "cliente", "text": "{{vars.cliente_nombre}}"},
@@ -111,7 +114,7 @@ nodes = [
             {"type": "text", "parameter_name": "modelo", "text": "Consulta: {{vars.aviso_mensaje}}"},
             {"type": "text", "parameter_name": "detalle", "text": "Ver el chat"},
             {"type": "text", "parameter_name": "enlace", "text": WEB},
-        ]}]}),
+        ]}]})] if USAR_AVISO_PLANTILLA else []),
     nodo("pasar_a_humano", "handoff", 1650, 820, "Pasa a un asesor", {"reason": "Consulta para un asesor"}),
 ]
 DESTINO = {**{s[0]: f"t_{s[0]}" for s in SECCIONES}, **{e[0]: f"t_{e[0]}" for e in EXTRAS},
@@ -140,9 +143,10 @@ edges = [
     {"source": "ruta", "target": "t_saludo_corto", "label": "saludo_corto"},
     {"source": "t_saludo_corto", "target": "espera", "label": "next"},
     {"source": "ruta", "target": "t_envios", "label": "envios"},
-    {"source": "t_envios", "target": "aviso_encargado", "label": "next"},
-    {"source": "t_asesor", "target": "aviso_encargado", "label": "next"},
-    {"source": "aviso_encargado", "target": "pasar_a_humano", "label": "next"},
+    {"source": "t_envios", "target": "aviso_encargado" if USAR_AVISO_PLANTILLA else "pasar_a_humano", "label": "next"},
+    *([{"source": "t_asesor", "target": "aviso_encargado", "label": "next"},
+       {"source": "aviso_encargado", "target": "pasar_a_humano", "label": "next"}] if USAR_AVISO_PLANTILLA
+      else [{"source": "t_asesor", "target": "pasar_a_humano", "label": "next"}]),
 ]
 wf = {"workflow": {"name": "America Sport - Menú sin IA", "slug": "america-sport-menu-sin-ia",
                    "description": "Bot sin IA: menú con enlaces a la web; consultas libres pasan a un asesor con aviso al encargado.",
