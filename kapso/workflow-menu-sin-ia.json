@@ -98,6 +98,10 @@
                   "description": "asesor"
                 },
                 {
+                  "label": "humano",
+                  "description": "humano"
+                },
+                {
                   "label": "menu",
                   "description": "menu"
                 }
@@ -274,6 +278,10 @@
                 {
                   "label": "asesor",
                   "description": "asesor"
+                },
+                {
+                  "label": "humano",
+                  "description": "humano"
                 },
                 {
                   "label": "menu",
@@ -655,6 +663,11 @@
           "label": "asesor"
         },
         {
+          "source": "ruta_inicio",
+          "target": "pasar_a_humano",
+          "label": "humano"
+        },
+        {
           "source": "t_anuncio",
           "target": "espera",
           "label": "next"
@@ -758,6 +771,11 @@
           "source": "ruta",
           "target": "t_asesor",
           "label": "asesor"
+        },
+        {
+          "source": "ruta",
+          "target": "pasar_a_humano",
+          "label": "humano"
         },
         {
           "source": "ruta",

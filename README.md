@@ -69,6 +69,7 @@ Para no gastar créditos de IA, el número +591 57358527 está atendido por **"A
 - Lo que no coincide con nada → aviso al encargado + asesor (regla fija). "menú" → menú; "hola" → saludo corto.
 - **Cliente que vuelve** (ya hay mensajes del bot en el historial): no se repite la bienvenida ni la respuesta al anuncio.
 - **Recordatorio:** sin respuesta en 2 h → uno solo por cliente; luego se cierra.
+- **Intervención humana:** si el personal escribió al cliente desde la app WhatsApp Business del teléfono de la tienda (mensajes con `origin: "business_app"`) en las últimas 24 h, el bot no responde ni manda recordatorio (camino `humano` → pasa a humano en silencio). Desde la bandeja de Kapso hay que tocar *Handoff* antes de escribir.
 - Prueba: `node tests/probar_menu_sin_ia.mjs`.
 
 El agente con IA (abajo) sigue guardado en Kapso con su disparador **apagado**. Para volver a usarlo: activar su disparador y apagar el del menú sin IA (solo uno puede estar activo por número).

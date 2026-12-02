@@ -82,7 +82,7 @@ filas = [{"id": s[0], "title": s[1], "description": s[2]} for s in SECCIONES] + 
     {"id": "asesor", "title": "Hablar con un asesor", "description": "Te atiende una persona de la tienda"},
 ]
 etiquetas = ([s[0] for s in SECCIONES] + [e[0] for e in EXTRAS]
-             + ["ubicacion", "envios", "gracias", "saludo_corto", "asesor", "menu", "sin_respuesta", "cerrar"])
+             + ["ubicacion", "envios", "gracias", "saludo_corto", "asesor", "humano", "menu", "sin_respuesta", "cerrar"])
 etiquetas_inicio = ["anuncio"] + [e for e in etiquetas if e not in ("sin_respuesta", "cerrar")]
 
 nodes = [
@@ -123,7 +123,7 @@ nodes = [
 ]
 DESTINO = {**{s[0]: f"t_{s[0]}" for s in SECCIONES}, **{e[0]: f"t_{e[0]}" for e in EXTRAS},
            "ubicacion": "t_ubicacion", "envios": "t_envios", "asesor": "t_asesor",
-           "gracias": "t_gracias", "saludo_corto": "t_saludo_corto"}
+           "gracias": "t_gracias", "saludo_corto": "t_saludo_corto", "humano": "pasar_a_humano"}
 edges = [
     {"source": "start", "target": "ruta_inicio", "label": "next"},
     {"source": "ruta_inicio", "target": "t_anuncio", "label": "anuncio"},
@@ -140,6 +140,8 @@ edges = [
     {"source": "ruta", "target": "t_seguimiento", "label": "sin_respuesta"},
     {"source": "t_seguimiento", "target": "espera", "label": "next"},
     {"source": "ruta", "target": "t_asesor", "label": "asesor"},
+    # El personal ya escribió desde el teléfono de la tienda → el bot no responde nada.
+    {"source": "ruta", "target": "pasar_a_humano", "label": "humano"},
     *[{"source": "ruta", "target": f"t_{e[0]}", "label": e[0]} for e in EXTRAS],
     *[{"source": f"t_{e[0]}", "target": "espera", "label": "next"} for e in EXTRAS],
     {"source": "ruta", "target": "t_gracias", "label": "gracias"},

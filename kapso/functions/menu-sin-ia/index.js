@@ -4,6 +4,7 @@
 // - "menú", "opciones" → menú. "hola" → saludo corto (no se repite la bienvenida).
 // - Cliente que vuelve a escribir: no se repite la bienvenida ni el anuncio.
 // - Recordatorio por falta de respuesta: uno solo por cliente.
+// - Si el personal escribió desde la app del teléfono (origin "business_app") en las últimas 24 h → "humano": el bot no responde.
 // - Cualquier otra cosa (texto, foto, audio, enlace) → "asesor": avisa al encargado y pasa a humano.
 // - Sin respuesta (timeout de la espera) → un seguimiento; si ya hubo uno → "cerrar".
 // - Al inicio (edges: anuncio / menu): el mensaje predeterminado del anuncio → "anuncio" (tenis).
@@ -58,6 +59,29 @@ function ultimoMensajeDelCliente(body) {
   return null;
 }
 
+// ---- Intervención humana ----
+// Mensajes que el personal manda desde la app WhatsApp Business del teléfono de la tienda (coexistencia)
+// llegan con origin "business_app" (el bot y la API usan "cloud_api"). Si una persona escribió al cliente
+// en las últimas HORAS_SILENCIO horas, el bot no responde y deja la conversación al personal.
+const HORAS_SILENCIO = 24;
+const ORIGENES_HUMANOS = ["business_app", "inbox", "app", "smb_app"];
+
+function fechaMs(m) {
+  const t = m.created_at || m.timestamp || m.updated_at;
+  if (!t) return 0;
+  const n = Number(t);
+  if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
+  const d = Date.parse(t);
+  return Number.isFinite(d) ? d : 0;
+}
+
+function intervinoUnHumano(body) {
+  const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
+  const limite = Date.now() - HORAS_SILENCIO * 3600 * 1000;
+  return msgs.some((m) => m.direction === "outbound" && ORIGENES_HUMANOS.includes(String(m.origin || "").toLowerCase()) &&
+    (fechaMs(m) === 0 || fechaMs(m) >= limite));
+}
+
 function mensajesDelBot(body) {
   const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
   return msgs.filter((m) => m.direction === "outbound");
@@ -93,6 +117,13 @@ async function handler(request, env) {
   const body = await request.json().catch(() => ({}));
   const edges = body.available_edges || [];
   const vars = (body.execution_context && body.execution_context.vars) || {};
+
+  // Una persona de la tienda ya está atendiendo este chat → el bot se calla.
+  if (intervinoUnHumano(body)) {
+    if (edges.includes("humano")) return responder("humano", { intervencion_humana: true });
+    if (edges.includes("cerrar")) return responder("cerrar", { intervencion_humana: true });
+  }
+
 
   // Primer mensaje de la conversación: ¿viene del anuncio?
   if (edges.includes("anuncio")) {

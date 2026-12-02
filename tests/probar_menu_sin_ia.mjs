@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const code = fs.readFileSync(new URL("../kapso/functions/menu-sin-ia/index.js", import.meta.url), "utf8");
 const handler = new Function(`${code}; return handler;`)();
-const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "calzado", "balones", "catalogo", "cambios", "ubicacion", "envios", "gracias", "saludo_corto", "asesor", "menu", "sin_respuesta", "cerrar"];
+const edges = ["calzado_hombre", "calzado_mujer", "calzado_ninos", "ropa", "accesorios", "ofertas", "calzado", "balones", "catalogo", "cambios", "ubicacion", "envios", "gracias", "saludo_corto", "asesor", "humano", "menu", "sin_respuesta", "cerrar"];
 const msg = (m) => ({ available_edges: edges, whatsapp_context: { conversation: { contact_name: "Juan Pérez" }, messages: [{ direction: "outbound", content: "menu" }, { direction: "inbound", ...m }] } });
 const casos = [
   [msg({ content: "Selected: Calzado hombre", reply_option_id: "calzado_hombre" }), "calzado_hombre"],
@@ -38,6 +38,18 @@ casos.push([vuelve("Hola"), "saludo_corto"], [vuelve("menú"), "menu"], [vuelve(
 // Recordatorio: uno solo por cliente
 casos.push([{ available_edges: edges, execution_context: { system: { last_resume: { reason: "timeout" } }, vars: {} },
   whatsapp_context: { messages: [{ direction: "outbound", content: "¡Hola de nuevo! 👋 ¿Encontraste lo que buscabas? …" }] } }, "cerrar"]);
+// Intervención humana (personal escribió desde la app del teléfono)
+const ahoraIso = new Date().toISOString(), viejoIso = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
+const conHumano = (c, cuando) => ({ available_edges: edges, whatsapp_context: { messages: [
+  { direction: "inbound", content: "Hola" }, { direction: "outbound", origin: "cloud_api", content: "Bienvenido" },
+  { direction: "outbound", origin: "business_app", content: "Hola, soy Juan de la tienda", created_at: cuando },
+  { direction: "inbound", content: c }] } });
+casos.push([conHumano("dónde están?", ahoraIso), "humano"], [conHumano("Hola", ahoraIso), "humano"],
+  [conHumano("dónde están?", viejoIso), "ubicacion"],
+  [{ available_edges: edges, execution_context: { system: { last_resume: { reason: "timeout" } }, vars: {} },
+     whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", content: "te escribo yo", created_at: ahoraIso }] } }, "humano"],
+  [{ available_edges: ["anuncio", "menu", "humano", "ubicacion", "asesor"], whatsapp_context: { messages: [
+     { direction: "outbound", origin: "business_app", content: "hola", created_at: ahoraIso }, { direction: "inbound", content: "Hola" }] } }, "humano"]);
 let fallas = 0;
 for (const [body, esperado] of casos) {
   const j = await (await handler(new Request("http://l", { method: "POST", body: JSON.stringify(body) }))).json();
