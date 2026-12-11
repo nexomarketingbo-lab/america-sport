@@ -11,6 +11,7 @@ MODELO = MODELO_CLAUDE_HAIKU_5_5
 FUNCION_BUSCAR_PRODUCTOS = "6e5893e1-577b-4bd7-b198-76271747851f"
 FUNCION_FILTRO_NUMEROS = "8305cf42-2f0f-4a87-816e-9599d4303de2"  # kapso/functions/filtro-numeros
 FUNCION_RUTA = "a6626bfa-4bfc-444d-ab76-8c91c5fcd10b"   # kapso/functions/ruta-conversacion
+FUNCION_PANEL_AVISOS = "caf03b84-6cc3-4dfd-8774-c73175018afa"  # kapso/functions/panel-avisos → panel de Netlify (gratis)
 ESPERA_SEGUIMIENTO_SEG = int(__import__("os").environ.get("ESPERA_SEGUIMIENTO_SEG", 2 * 3600))  # sin respuesta en 2 h → seguimiento
 ESPERA_FINAL_SEG = 20 * 3600         # luego 20 h más (dentro de la ventana de 24 h de WhatsApp) y se cierra
 SEGUIMIENTO = ("¡Hola de nuevo! 👋 ¿Pudiste ver los modelos? Si te gustó alguno, dime la talla y el color "
@@ -186,7 +187,8 @@ workflow = {"workflow": {
              "data": {"node_type": "decide", "display_name": "¿Respondió?", "config": {
                  "decision_type": "function", "function_id": FUNCION_RUTA, "llm_configuration": {},
                  "conditions": [{"label": "respondio", "description": "El cliente respondió"},
-                                {"label": "sin_respuesta", "description": "Pasó el tiempo sin respuesta"}]}}},
+                                {"label": "sin_respuesta", "description": "Pasó el tiempo sin respuesta"},
+                                {"label": "humano", "description": "El personal ya intervino"}]}}},
             {"id": "seguimiento", "type": "flow-node", "position": {"x": 1250, "y": 650},
              "data": {"node_type": "send_text", "display_name": "Mensaje de seguimiento", "config": {
                  "message": SEGUIMIENTO}}},
@@ -197,40 +199,25 @@ workflow = {"workflow": {
              "data": {"node_type": "decide", "display_name": "¿Respondió al seguimiento?", "config": {
                  "decision_type": "function", "function_id": FUNCION_RUTA, "llm_configuration": {},
                  "conditions": [{"label": "respondio", "description": "El cliente respondió"},
-                                {"label": "sin_respuesta", "description": "Sin respuesta: se cierra"}]}}},
+                                {"label": "sin_respuesta", "description": "Sin respuesta: se cierra"},
+                                {"label": "humano", "description": "El personal ya intervino"}]}}},
             # Cliente eligió un modelo → avisar al encargado (si la plantilla está aprobada) → pasar a humano.
-            *([{"id": "aviso_encargado", "type": "flow-node", "position": {"x": 950, "y": 50},
-                "data": {"node_type": "send_template", "display_name": "Aviso al encargado", "config": {
-                    "template_id": PLANTILLA_AVISO_ENCARGADO,
-                    "phone_number_id": NUMERO_TIENDA,
-                    "to_phone_number": ENCARGADO,
-                    "parameters": [{"type": "BODY", "parameters": [
-                        {"type": "text", "parameter_name": "cliente", "text": "{{vars.cliente_nombre}}"},
-                        {"type": "text", "parameter_name": "telefono", "text": "+{{context.phone_number}} · Escríbele: https://wa.me/{{context.phone_number}}"},
-                        {"type": "text", "parameter_name": "modelo", "text": "{{vars.pedido_modelo}}"},
-                        {"type": "text", "parameter_name": "detalle", "text": "{{vars.pedido_detalle}}"},
-                        {"type": "text", "parameter_name": "enlace", "text": "{{vars.pedido_enlace}}"},
-                    ]}],
-                }}}] if USAR_AVISO else []),
-            # Cliente pidió un modelo que no existe → avisar al personal y seguir la conversación.
-            # Cliente preguntó algo que el bot no sabe → avisar al personal y pasar a un asesor.
-            *[{"id": nid, "type": "flow-node", "position": {"x": 1250, "y": y},
-               "data": {"node_type": "send_template", "display_name": nombre, "config": {
-                   "template_id": PLANTILLA_AVISO_CONSULTA or PLANTILLA_AVISO_ENCARGADO,
-                   "phone_number_id": NUMERO_TIENDA,
-                   "to_phone_number": ENCARGADO,
-                   "parameters": [{"type": "BODY", "parameters": (
-                       [{"type": "text", "parameter_name": "cliente", "text": "{{vars.cliente_nombre}}"},
-                        {"type": "text", "parameter_name": "telefono", "text": "+{{context.phone_number}} · Escríbele: https://wa.me/{{context.phone_number}}"},
-                        {"type": "text", "parameter_name": "busqueda", "text": "{{vars.consulta_busqueda}}"}]
-                       if PLANTILLA_AVISO_CONSULTA and nid == "aviso_consulta" else
-                       [{"type": "text", "parameter_name": "cliente", "text": "{{vars.cliente_nombre}}"},
-                        {"type": "text", "parameter_name": "telefono", "text": "+{{context.phone_number}} · Escríbele: https://wa.me/{{context.phone_number}}"},
-                        {"type": "text", "parameter_name": "modelo", "text": "Consulta: {{vars.consulta_busqueda}}"},
-                        {"type": "text", "parameter_name": "detalle", "text": "Ver el chat"},
-                        {"type": "text", "parameter_name": "enlace", "text": "https://americasportbolivia.com"}])}],
-               }}} for nid, nombre, y in [("aviso_consulta", "Aviso: modelo no encontrado", 300),
-                                           ("aviso_asesor", "Aviso: consulta para un asesor", 420)]],
+            # Avisos al panel del personal (Netlify, gratis) en vez de plantillas de WhatsApp pagadas.
+            *[{"id": nid, "type": "flow-node", "position": {"x": x, "y": y},
+               "data": {"node_type": "function", "display_name": nombre, "config": {
+                   "function_id": FUNCION_PANEL_AVISOS, "save_response_to": "resultado_aviso"}}}
+              for nid, nombre, x, y in [("aviso_encargado", "Aviso al panel: eligió modelo", 950, 50),
+                                         ("aviso_consulta", "Aviso al panel: modelo no encontrado", 1250, 300),
+                                         ("aviso_asesor", "Aviso al panel: consulta para un asesor", 1250, 420)]],
+            # Intervención humana: si el personal escribió desde el teléfono de la tienda → el bot no responde.
+            {"id": "ruta_humano", "type": "flow-node", "position": {"x": 250, "y": 100},
+             "data": {"node_type": "decide", "display_name": "¿Ya atiende una persona?", "config": {
+                 "decision_type": "function", "function_id": FUNCION_RUTA, "llm_configuration": {},
+                 "conditions": [{"label": "humano", "description": "El personal escribió desde el teléfono (24 h)"},
+                                {"label": "sigue", "description": "Nadie del personal intervino"}]}}},
+            {"id": "silencio_humano", "type": "flow-node", "position": {"x": 250, "y": 300},
+             "data": {"node_type": "handoff", "display_name": "Atiende una persona (bot en silencio)", "config": {
+                 "reason": "El personal ya está atendiendo desde el teléfono de la tienda"}}},
             {"id": "pasar_a_asesor", "type": "flow-node", "position": {"x": 1550, "y": 420},
              "data": {"node_type": "handoff", "display_name": "Pasa a un asesor", "config": {
                  "reason": "Consulta que el bot no sabe responder"}}},
@@ -240,11 +227,12 @@ workflow = {"workflow": {
         ],
         "edges": [*([{"source": "start", "target": "filtro_numeros", "label": "next"},
                      {"source": "filtro_numeros", "target": "sporty", "label": "autorizado"}] if USAR_FILTRO
-                    else [{"source": "start", "target": "sporty", "label": "next"}]),
+                    else [{"source": "start", "target": "ruta_humano", "label": "next"},
+                          {"source": "ruta_humano", "target": "sporty", "label": "sigue"},
+                          {"source": "ruta_humano", "target": "silencio_humano", "label": "humano"}]),
                   {"source": "sporty", "target": "ruta_agente", "label": "next"},
-                  *([{"source": "ruta_agente", "target": "aviso_encargado", "label": "pedido"},
-                     {"source": "aviso_encargado", "target": "confirmar_stock", "label": "next"}] if USAR_AVISO
-                    else [{"source": "ruta_agente", "target": "confirmar_stock", "label": "pedido"}]),
+                  {"source": "ruta_agente", "target": "aviso_encargado", "label": "pedido"},
+                  {"source": "aviso_encargado", "target": "confirmar_stock", "label": "next"},
                   {"source": "ruta_agente", "target": "espera_1", "label": "esperar"},
                   {"source": "ruta_agente", "target": "aviso_consulta", "label": "consulta"},
                   {"source": "aviso_consulta", "target": "espera_1", "label": "next"},
@@ -255,7 +243,9 @@ workflow = {"workflow": {
                   {"source": "ruta_espera_1", "target": "seguimiento", "label": "sin_respuesta"},
                   {"source": "seguimiento", "target": "espera_2", "label": "next"},
                   {"source": "espera_2", "target": "ruta_espera_2", "label": "next"},
-                  {"source": "ruta_espera_2", "target": "sporty", "label": "respondio"}],
+                  {"source": "ruta_espera_2", "target": "sporty", "label": "respondio"},
+                  {"source": "ruta_espera_1", "target": "silencio_humano", "label": "humano"},
+                  {"source": "ruta_espera_2", "target": "silencio_humano", "label": "humano"}],
     },
 }}
 

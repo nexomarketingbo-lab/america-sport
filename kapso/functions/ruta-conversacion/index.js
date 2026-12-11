@@ -1,6 +1,23 @@
 // Router del flujo America Sport (nodos "decide" en modo función).
 // - Después del agente (edges: pedido / esperar / consulta / asesor): usa la variable `siguiente` que guarda el agente.
 // - Después de una espera (edges: respondio / sin_respuesta): usa system.last_resume.reason.
+// - Si el flujo tiene el camino "humano" y el personal escribió desde la app del teléfono en 24 h → "humano".
+// - Al inicio (edges: humano / sigue): "sigue" si nadie del personal intervino.
+
+// Intervención humana: mensajes del personal desde la app WhatsApp Business (origin "business_app")
+// en las últimas 24 h → el bot no responde.
+const HORAS_SILENCIO = 24;
+function fechaMs(m) {
+  const t = m.created_at || m.timestamp || m.updated_at; if (!t) return 0;
+  const n = Number(t); if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
+  const d = Date.parse(t); return Number.isFinite(d) ? d : 0;
+}
+function intervinoUnHumano(body) {
+  const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
+  const limite = Date.now() - HORAS_SILENCIO * 3600 * 1000;
+  return msgs.some((m) => m.direction === "outbound" && ["business_app", "inbox", "app", "smb_app"].includes(String(m.origin || "").toLowerCase()) &&
+    (fechaMs(m) === 0 || fechaMs(m) >= limite));
+}
 
 function motivoReanudacion(body) {
   const ec = body.execution_context || {};
@@ -18,6 +35,9 @@ async function handler(request, env) {
   const edges = body.available_edges || [];
   const vars = (body.execution_context && body.execution_context.vars) || {};
   let next_edge;
+
+  if (edges.includes("humano") && intervinoUnHumano(body)) return new Response(JSON.stringify({ next_edge: "humano" }), { headers: { "Content-Type": "application/json" } });
+  if (edges.includes("sigue")) return new Response(JSON.stringify({ next_edge: "sigue" }), { headers: { "Content-Type": "application/json" } });
 
   if (edges.includes("pedido")) {
     const sig = String(vars.siguiente || "").toLowerCase();

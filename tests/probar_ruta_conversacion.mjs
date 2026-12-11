@@ -12,6 +12,11 @@ const casos = [
   [{ available_edges: ["respondio", "sin_respuesta"], execution_context: { system: { last_resume: { reason: "timeout" } } } }, "sin_respuesta"],
   [{ available_edges: ["respondio", "sin_respuesta"], execution_context: { system: { last_resume: { reason: "user_input" } } } }, "respondio"],
 ];
+const ya = new Date().toISOString();
+casos.push(
+  [{ available_edges: ["humano", "sigue"], whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", content: "hola", created_at: ya }] } }, "humano"],
+  [{ available_edges: ["humano", "sigue"], whatsapp_context: { messages: [{ direction: "outbound", origin: "cloud_api", content: "hola", created_at: ya }] } }, "sigue"],
+  [{ available_edges: ["respondio", "sin_respuesta", "humano"], execution_context: { system: { last_resume: { reason: "user_input" } } }, whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", created_at: ya }] } }, "humano"]);
 let fallas = 0;
 for (const [body, esperado] of casos) {
   const j = await (await handler(new Request("http://l", { method: "POST", body: JSON.stringify(body) }))).json();

@@ -15,7 +15,7 @@
 - Domingo: 10:00 a 14:00
 
 ## Métodos de pago
-- **Solo pago por QR.**
+- Los pagos los coordina **un asesor** al confirmar el pedido (el bot no cobra).
 
 ## Envíos
 - **Sí hacemos envíos**, dentro de Santa Cruz y a otros departamentos.

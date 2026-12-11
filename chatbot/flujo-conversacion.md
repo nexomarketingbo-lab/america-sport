@@ -23,7 +23,7 @@ Mensaje del cliente
         │
         ▼
  ¿Quiere comprar? ──sí──► Tomar: nombre, modelo (enlace), talla, color, cantidad,
-        │                   recojo en tienda o envío → resumen → asesor confirma stock y manda QR
+        │                   recojo en tienda o envío → resumen → asesor confirma stock y coordina el pago
         ▼
  Cierre: "¿Te ayudo con algo más? 💪"
 ```
@@ -38,5 +38,4 @@ Cliente: {nombre}
 Modelo: {enlace del producto}
 Talla: {talla} | Color: {color} | Cant.: {cantidad}
 Entrega: {recojo en tienda / envío a {dirección}}
-Pago: QR
 ```
