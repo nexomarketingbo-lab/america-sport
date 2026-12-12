@@ -12,7 +12,16 @@ function fechaMs(m) {
   const n = Number(t); if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
   const d = Date.parse(t); return Number.isFinite(d) ? d : 0;
 }
+// Dueño y números de prueba: el bot siempre les responde aunque el personal les haya escrito desde el teléfono.
+const SIEMPRE_RESPONDER = ["59172181658", "59177213515"];
+function telefonoDe(body) {
+  const ec = body.execution_context || {};
+  const conv = (body.whatsapp_context && body.whatsapp_context.conversation) || {};
+  return String((ec.context && ec.context.phone_number) || conv.phone_number || "").replace(/\D/g, "");
+}
+
 function intervinoUnHumano(body) {
+  if (SIEMPRE_RESPONDER.includes(telefonoDe(body))) return false;
   const msgs = (body.whatsapp_context && body.whatsapp_context.messages) || [];
   const limite = Date.now() - HORAS_SILENCIO * 3600 * 1000;
   return msgs.some((m) => m.direction === "outbound" && ["business_app", "inbox", "app", "smb_app"].includes(String(m.origin || "").toLowerCase()) &&

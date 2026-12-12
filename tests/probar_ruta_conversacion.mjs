@@ -16,7 +16,10 @@ const ya = new Date().toISOString();
 casos.push(
   [{ available_edges: ["humano", "sigue"], whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", content: "hola", created_at: ya }] } }, "humano"],
   [{ available_edges: ["humano", "sigue"], whatsapp_context: { messages: [{ direction: "outbound", origin: "cloud_api", content: "hola", created_at: ya }] } }, "sigue"],
-  [{ available_edges: ["respondio", "sin_respuesta", "humano"], execution_context: { system: { last_resume: { reason: "user_input" } } }, whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", created_at: ya }] } }, "humano"]);
+  [{ available_edges: ["respondio", "sin_respuesta", "humano"], execution_context: { system: { last_resume: { reason: "user_input" } } }, whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", created_at: ya }] } }, "humano"],
+  // Dueño / número de prueba: nunca se silencia
+  [{ available_edges: ["humano", "sigue"], execution_context: { context: { phone_number: "+591 72181658" } }, whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", created_at: ya }] } }, "sigue"],
+  [{ available_edges: ["humano", "sigue"], execution_context: { context: { phone_number: "+59170000000" } }, whatsapp_context: { messages: [{ direction: "outbound", origin: "business_app", created_at: ya }] } }, "humano"]);
 let fallas = 0;
 for (const [body, esperado] of casos) {
   const j = await (await handler(new Request("http://l", { method: "POST", body: JSON.stringify(body) }))).json();
@@ -24,3 +27,4 @@ for (const [body, esperado] of casos) {
   console.log(ok ? "OK   " : "FALLA", JSON.stringify(body).slice(0, 90), "→", j.next_edge);
 }
 process.exit(fallas ? 1 : 0);
+
