@@ -58,7 +58,8 @@ texto = {"type": "string"}
 herramienta_buscar = {
     "name": "buscar_productos",
     "description": ("Busca productos en americasportbolivia.com, o con `codigo` da el detalle de un modelo (colores y tallas). Devuelve un enlace de sección verificado "
-                    "(con productos) y hasta 8 modelos con nombre, enlace y precios en Bs. Si no hay productos "
+                    "(con productos) y hasta 8 modelos con nombre, enlace y precios en Bs. Con `talla`, solo modelos en esa talla; si hay_mas=true, "
+                    "llama otra vez igual con desde=siguiente_desde para los siguientes. Si no hay productos "
                     "con todos los filtros, quita los mínimos necesarios e indica cuáles (exacto=false)."),
     "function_id": FUNCION_BUSCAR_PRODUCTOS,
     "input_schema": {
@@ -73,6 +74,8 @@ herramienta_buscar = {
             "buscar": {**texto, "description": "Palabras del nombre del modelo, ej. 'air max', 'superstar'"},
             "precio_max": {"type": "number", "description": "Precio máximo en Bs (filtra por el precio de oferta), ej. 150 si el cliente dice 'hasta 150' o 'algo barato de 150'"},
             "precio_min": {"type": "number", "description": "Precio mínimo en Bs"},
+            "talla": {**texto, "description": "Talla que pidió el cliente, ej. 40, 34, M, XL. Devuelve SOLO modelos que la web tiene en esa talla (hasta 8 por vez)."},
+            "desde": {"type": "integer", "description": "Para ver más resultados de la misma búsqueda: usa el 'siguiente_desde' que devolvió la búsqueda anterior."},
             "codigo": {**texto, "description": "Código de un modelo (ej. 14771). Si se envía, devuelve el detalle de ese modelo: nombre, precios, colores y tallas disponibles por color; los demás filtros se ignoran."},
         },
     },
@@ -97,15 +100,26 @@ UI_SKILLS = [
      "instruction": ("Cuando el cliente elija Calzado, Ropa o Accesorios, o busque un producto sin decir para quién. "
                      "body: '¿Para quién es?' (puedes mencionar lo que busca). Botones (id → title): "
                      "hombre → 'Hombre', mujer → 'Mujer', ninos → 'Niños'. "
-                     "Con la respuesta, llama a buscar_productos con ese genero (ninos = NIÑOS) y el tipo o producto elegido.")},
+                     "Con la respuesta: si es calzado o ropa y el cliente no dijo su talla, pregúntala con send_ui_preguntar_talla; "
+                     "si es accesorios (o ya dijo la talla), llama a buscar_productos con ese genero (ninos = NIÑOS), el tipo o producto elegido y la talla si la dijo.")},
+    {"key": "preguntar_talla", "title": "Preguntar talla", "component_type": "interactive_list",
+     "enabled": True, "wait_for_reply": False,
+     "instruction": ("Después de saber qué busca (calzado o ropa) y para quién, si el cliente no dijo su talla. "
+                     "body: '¿Qué talla buscas? 📏 Elige una o escríbela y te muestro todos los modelos que tenemos en tu talla.' button: 'Elegir talla'. "
+                     "Máximo 10 filas: id = 'talla_' + talla, title = 'Talla ' + talla; la última fila SIEMPRE: id 'talla_todas', title 'Ver todas las tallas'. "
+                     "Tallas según lo que busca: calzado hombre 38, 39, 40, 41, 42, 43, 44, 45, 46; calzado mujer 34, 35, 36, 37, 38, 39, 40, 41, 42; "
+                     "calzado niños 26, 27, 28, 29, 30, 31, 32, 33, 34; ropa adulto S, M, L, XL, 2XL; ropa niños 4, 6, 8, 10, 12, 14, 16. "
+                     "Con la respuesta (de la lista o escrita, ej. 'la 40', 'talla 41'), llama a buscar_productos con el genero, el producto y esa talla "
+                     "(talla_todas = sin talla) y muestra el carrusel. Si no hay modelos en esa talla, díselo y ofrece una talla cercana o hablar con un asesor.")},
     {"key": "carrusel_productos", "title": "Carrusel de productos", "component_type": "carousel_quick_reply",
      "enabled": True, "wait_for_reply": False,
      "instruction": ("Para mostrar modelos después de llamar a buscar_productos, cuando devuelva 2 o más productos. "
-                     "Usa entre 2 y 5 productos de la respuesta, SOLO con sus datos reales: image_url = 'imagen', "
+                     "Usa entre 2 y 5 productos de la respuesta (si la búsqueda fue con talla, TODOS los que devolvió, hasta 8), SOLO con sus datos reales: image_url = 'imagen', "
                      "body de cada tarjeta = nombre + precio, ej. 'AIR MAX LONA C/PLATAFORMA\\nBs 430 → oferta Bs 387' (máx. 160 caracteres), "
                      "button = 'Lo quiero', id = 'modelo_' + codigo (ej. 'modelo_14770'). body del mensaje: una línea corta "
                      "que invite a tocar 'Lo quiero' en el modelo que le guste; si exacto=false, avisa que no hay el modelo exacto y "
-                     "que estas son opciones parecidas. Después envía como texto 'Ver todos: ' + enlace_seccion. "
+                     "que estas son opciones parecidas; si fue con talla, di cuántos modelos hay en su talla (total_encontrados), ej. 'Estos son los modelos que tenemos en talla 40 👟'. "
+                     "Después envía como texto 'Ver todos: ' + enlace_seccion (si fue con talla, aclara que en la página aparecen todas las tallas). "
                      "Si hay solo 1 producto, envíalo como texto con su enlace y pregunta si lo quiere.")},
     {"key": "elegir_color", "title": "Elegir color", "component_type": "interactive_list",
      "enabled": True, "wait_for_reply": False,
@@ -114,7 +128,7 @@ UI_SKILLS = [
                      "title = nombre del color en español, description = tallas disponibles, ej. 'Tallas: 38, 39, 40'.")},
     {"key": "elegir_talla", "title": "Elegir talla", "component_type": "interactive_list",
      "enabled": True, "wait_for_reply": False,
-     "instruction": ("Cuando ya sabes el modelo (y el color, si tiene varios) pero no la talla. Usa SOLO las tallas que devolvió "
+     "instruction": ("Cuando ya sabes el modelo (y el color, si tiene varios) pero no la talla (si ya la eligió antes con preguntar_talla y el modelo la tiene, NO vuelvas a preguntar). Usa SOLO las tallas que devolvió "
                      "buscar_productos con codigo para ese color (máx. 10; si hay más, las 10 más cercanas a lo que pidió). "
                      "body: '¿Qué talla necesitas?' + nombre del modelo. button: 'Ver tallas'. Filas: id = 'talla_' + talla, title = 'Talla ' + talla.")},
     {"key": "ubicacion_tienda", "title": "Ubicación de la tienda", "component_type": "location",
@@ -129,7 +143,8 @@ UI_SKILLS = [
                      "ver_mas → 'Ver más modelos', menu → 'Ver menú', asesor → 'Hablar con asesor', quiero_comprar → 'Quiero comprar'. "
                      "Después de un carrusel NO uses 'Quiero comprar' (el cliente ya tiene 'Lo quiero' en cada foto): usa ver_mas, menu y asesor. "
                      "quiero_comprar sin modelo elegido → send_ui_elegir_modelo con los modelos que ya le mostraste; "
-                     "ver_mas → responde SIEMPRE con texto invitando a ver todos los modelos en la página, con el enlace_seccion de la última búsqueda "
+                     "ver_mas → si la última búsqueda fue con talla y tenía hay_mas=true, llama a buscar_productos con los mismos datos y desde=siguiente_desde y muestra el siguiente carrusel; "
+                     "si no, responde con texto invitando a ver todos los modelos en la página, con el enlace_seccion de la última búsqueda "
                      "(o https://americasportbolivia.com si no hay), ej. 'Tenemos muchos más modelos 👟 Míralos todos aquí: <enlace>. Si te gusta alguno, "
                      "mándame el enlace o una captura y te ayudo con la talla 🙌'; "
                      "menu → send_ui_menu_principal; asesor → sigue la \"Regla fija\" (siguiente = asesor).")},

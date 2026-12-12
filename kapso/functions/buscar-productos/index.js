@@ -56,12 +56,26 @@ function extraerProductos(html) {
   return [...productos.values()];
 }
 
-async function consultar(filtros) {
+// Con talla, la web solo filtra desde su formulario (POST op=101); el enlace con talla no filtra.
+const CAMPO_FORM = { genero: "codgen", tipo: "codtip", familia: "codfam", grupo: "codgru", marca: "codmar", oferta: "codofe" };
+async function pedirListado(filtros, talla) {
+  if (!talla) {
+    const r = await fetch(armarEnlace(filtros), { headers: { "User-Agent": "Mozilla/5.0 (AmericaSportBot)" } });
+    return r.text();
+  }
+  const form = new URLSearchParams({ codgen: "", codtip: "", codfam: "", codgru: "", codmar: "", codtal: talla, codcol: "", codnov: "", codofe: "", cadena: "",
+    monmin: filtros.pmin || "0", monmax: filtros.pmax || "5000" });
+  for (const [k, campo] of Object.entries(CAMPO_FORM)) if (filtros[k]) form.set(campo, filtros[k]);
+  const r = await fetch(`${BASE}?op=101`, { method: "POST", body: form.toString(),
+    headers: { "User-Agent": "Mozilla/5.0 (AmericaSportBot)", "Content-Type": "application/x-www-form-urlencoded" } });
+  return r.text();
+}
+
+async function consultar(filtros, talla) {
   const enlace = armarEnlace(filtros);
   for (let intento = 0; intento < 3; intento++) {
     try {
-      const r = await fetch(enlace, { headers: { "User-Agent": "Mozilla/5.0 (AmericaSportBot)" } });
-      const html = await r.text();
+      const html = await pedirListado(filtros, talla);
       const productos = extraerProductos(html);
       // La web a veces responde vacía bajo carga: reintentar antes de concluir que no hay productos.
       if (productos.length || intento === 2) return { enlace, productos };
@@ -143,13 +157,15 @@ async function handler(request, env) {
     const v = normalizar(campo, entrada[campo]);
     if (v) filtros[campo] = v;
   }
+  const talla = input.talla ? String(input.talla).trim().toUpperCase().replace(/^TALLA\s*/, "").replace(",", ".") : null;
+  const desde = Math.max(0, parseInt(input.desde, 10) || 0);
   const buscar = input.buscar ? String(input.buscar).trim().toUpperCase() : null;
 
   // Si no hay productos, probar quitando la menor cantidad de filtros posible
   // (primero 1, luego 2...), en orden de preferencia. "familia" se conserva.
   let actual = { ...filtros };
   let quitados = [];
-  let res = await consultar(actual);
+  let res = await consultar(actual, talla);
   const relajables = ORDEN_RELAJAR.filter((c) => c in filtros);
   const combinaciones = (arr, k) => k === 0 ? [[]] : arr.flatMap((x, i) => combinaciones(arr.slice(i + 1), k - 1).map((r) => [x, ...r]));
   let consultas = 1;
@@ -157,8 +173,8 @@ async function handler(request, env) {
     for (const quitar of combinaciones(relajables, k)) {
       const prueba = { ...filtros };
       quitar.forEach((c) => delete prueba[c]);
-      if (!Object.keys(prueba).length) continue;
-      const r = await consultar(prueba);
+      if (!Object.keys(prueba).length && !talla) continue;
+      const r = await consultar(prueba, talla);
       consultas++;
       if (r.productos.length) { res = r; actual = prueba; quitados = quitar.map((c) => `${c}=${filtros[c]}`); break; }
       if (consultas >= 8) break;
@@ -181,12 +197,18 @@ async function handler(request, env) {
     filtros_pedidos: filtros,
     filtros_usados: actual,
     filtros_quitados: quitados,
+    talla,
     total_en_pagina: res.productos.length,
+    total_encontrados: productos.length,
     coincidencias_texto,
-    productos: productos.slice(0, MAX_PRODUCTOS),
-    nota: quitados.length
+    desde,
+    productos: productos.slice(desde, desde + MAX_PRODUCTOS),
+    hay_mas: productos.length > desde + MAX_PRODUCTOS,
+    siguiente_desde: productos.length > desde + MAX_PRODUCTOS ? desde + MAX_PRODUCTOS : null,
+    nota: (quitados.length
       ? "No hubo productos con todos los filtros; se quitaron algunos. Avisa al cliente que no hay ese modelo exacto y ofrece estas opciones."
-      : "Resultados de la primera página de la sección.",
+      : "Resultados de la primera página de la sección.") +
+      (talla ? ` Todos estos modelos figuran en la web con talla ${talla} (stock real lo confirma el encargado). El enlace de la sección NO filtra por talla.` : ""),
   };
   if (res.error) salida.error = res.error;
   return new Response(JSON.stringify(salida), { headers: { "Content-Type": "application/json" } });
