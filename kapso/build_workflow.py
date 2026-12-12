@@ -16,7 +16,7 @@ ESPERA_SEGUIMIENTO_SEG = int(__import__("os").environ.get("ESPERA_SEGUIMIENTO_SE
 ESPERA_FINAL_SEG = 20 * 3600         # luego 20 h más (dentro de la ventana de 24 h de WhatsApp) y se cierra
 SEGUIMIENTO = ("¡Hola de nuevo! 👋 ¿Pudiste ver los modelos? Si te gustó alguno, dime la talla y el color "
                "y un encargado confirma si lo tenemos. Si buscas otra cosa, escríbeme y te ayudo 💪")
-NUMERO_TIENDA = "1362454746955581"        # +591 57358527 (America Sport)
+NUMERO_TIENDA = "1579503148570865"        # +591 57358527 (America Sport)
 ENCARGADO = "59175389125"                 # recibe el aviso de cada modelo elegido
 # Plantilla "aviso_modelo_no_encontrado" (Meta 29440643932243165): poner aquí su id interno de Kapso cuando esté aprobada.
 PLANTILLA_AVISO_CONSULTA = None  # mientras no esté aprobada se usa PLANTILLA_AVISO_ENCARGADO

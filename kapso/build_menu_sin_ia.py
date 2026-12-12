@@ -9,7 +9,7 @@ import json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FUNCION_MENU = "d2535f06-f55f-40d3-8f70-4c737b13e65a"  # kapso/functions/menu-sin-ia
-NUMERO_TIENDA = "1362454746955581"          # +591 57358527
+NUMERO_TIENDA = "1579503148570865"          # +591 57358527
 ENCARGADO = "59175389125"
 PLANTILLA_AVISO_ENCARGADO = "8223f293-6de1-4305-bb7a-e1caf35d5f0e"  # aviso_encargado_pedido
 # El aviso por plantilla de WhatsApp cuesta por mensaje. Desactivado: el personal se entera por correo
