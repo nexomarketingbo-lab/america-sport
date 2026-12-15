@@ -1,0 +1,863 @@
+{
+  "workflow": {
+    "name": "America Sport - Menú sin IA",
+    "slug": "america-sport-menu-sin-ia",
+    "description": "Bot sin IA: menú con enlaces a la web; consultas libres pasan a un asesor con aviso al encargado.",
+    "definition": {
+      "nodes": [
+        {
+          "id": "start",
+          "type": "flow-node",
+          "position": {
+            "x": 0,
+            "y": 300
+          },
+          "data": {
+            "node_type": "start",
+            "display_name": "Inicio",
+            "config": {}
+          }
+        },
+        {
+          "id": "ruta_inicio",
+          "type": "flow-node",
+          "position": {
+            "x": 120,
+            "y": 450
+          },
+          "data": {
+            "node_type": "decide",
+            "display_name": "¿Viene del anuncio?",
+            "config": {
+              "decision_type": "function",
+              "function_id": "d2535f06-f55f-40d3-8f70-4c737b13e65a",
+              "llm_configuration": {},
+              "conditions": [
+                {
+                  "label": "anuncio",
+                  "description": "anuncio"
+                },
+                {
+                  "label": "calzado_hombre",
+                  "description": "calzado hombre"
+                },
+                {
+                  "label": "calzado_mujer",
+                  "description": "calzado mujer"
+                },
+                {
+                  "label": "calzado_ninos",
+                  "description": "calzado ninos"
+                },
+                {
+                  "label": "ropa",
+                  "description": "ropa"
+                },
+                {
+                  "label": "accesorios",
+                  "description": "accesorios"
+                },
+                {
+                  "label": "ofertas",
+                  "description": "ofertas"
+                },
+                {
+                  "label": "calzado",
+                  "description": "calzado"
+                },
+                {
+                  "label": "balones",
+                  "description": "balones"
+                },
+                {
+                  "label": "catalogo",
+                  "description": "catalogo"
+                },
+                {
+                  "label": "cambios",
+                  "description": "cambios"
+                },
+                {
+                  "label": "ubicacion",
+                  "description": "ubicacion"
+                },
+                {
+                  "label": "envios",
+                  "description": "envios"
+                },
+                {
+                  "label": "gracias",
+                  "description": "gracias"
+                },
+                {
+                  "label": "saludo_corto",
+                  "description": "saludo corto"
+                },
+                {
+                  "label": "asesor",
+                  "description": "asesor"
+                },
+                {
+                  "label": "humano",
+                  "description": "humano"
+                },
+                {
+                  "label": "menu",
+                  "description": "menu"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "t_anuncio",
+          "type": "flow-node",
+          "position": {
+            "x": 250,
+            "y": 560
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Respuesta al anuncio (ofertas)",
+            "config": {
+              "message": "🔥 ¡Hola! Gracias por escribir a *America Sport*. Estas son nuestras ofertas disponibles, con precios y tallas:\nhttps://americasportbolivia.com/index.php?oferta=1\n\nY por categoría:\n👟 Tenis y zapatillas: https://americasportbolivia.com/index.php?familia=ZAPATILLAS\n👕 Poleras: https://americasportbolivia.com/index.php?familia=POLERAS\n⚽ Balones: https://americasportbolivia.com/index.php?familia=PELOTAS\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma 🙌\nEscribe *menú* para ver más opciones."
+            }
+          }
+        },
+        {
+          "id": "menu",
+          "type": "flow-node",
+          "position": {
+            "x": 250,
+            "y": 300
+          },
+          "data": {
+            "node_type": "send_interactive",
+            "display_name": "Menú",
+            "config": {
+              "interactive_type": "list",
+              "body_text": "¡Hola! 👋 Bienvenido a *America Sport*. ¿Qué estás buscando hoy?\n\n🛒 Catálogo completo: https://americasportbolivia.com\n\nElige una opción o escríbenos tu consulta y un asesor te atiende.",
+              "list_button_text": "Ver opciones",
+              "list_sections": [
+                {
+                  "title": "America Sport",
+                  "rows": [
+                    {
+                      "id": "calzado_hombre",
+                      "title": "Calzado hombre 👟",
+                      "description": "Zapatillas, chuteras y más"
+                    },
+                    {
+                      "id": "calzado_mujer",
+                      "title": "Calzado mujer 👟",
+                      "description": "Zapatillas, sandalias y más"
+                    },
+                    {
+                      "id": "calzado_ninos",
+                      "title": "Calzado niños 👟",
+                      "description": "Zapatillas, chuteras y más"
+                    },
+                    {
+                      "id": "ropa",
+                      "title": "Ropa 👕",
+                      "description": "Poleras, shorts, buzos, calzas"
+                    },
+                    {
+                      "id": "accesorios",
+                      "title": "Accesorios ⚽",
+                      "description": "Pelotas, mochilas, gorras, guantes"
+                    },
+                    {
+                      "id": "ofertas",
+                      "title": "Ofertas 🔥",
+                      "description": "Productos con descuento"
+                    },
+                    {
+                      "id": "ubicacion",
+                      "title": "Ubicación y horarios 📍",
+                      "description": "Calle Colón #130, Santa Cruz"
+                    },
+                    {
+                      "id": "asesor",
+                      "title": "Hablar con un asesor",
+                      "description": "Te atiende una persona de la tienda"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "espera",
+          "type": "flow-node",
+          "position": {
+            "x": 500,
+            "y": 300
+          },
+          "data": {
+            "node_type": "wait_for_response",
+            "display_name": "Esperar respuesta (2 h)",
+            "config": {
+              "has_timeout": true,
+              "timeout_seconds": 7200
+            }
+          }
+        },
+        {
+          "id": "ruta",
+          "type": "flow-node",
+          "position": {
+            "x": 750,
+            "y": 300
+          },
+          "data": {
+            "node_type": "decide",
+            "display_name": "¿Qué eligió?",
+            "config": {
+              "decision_type": "function",
+              "function_id": "d2535f06-f55f-40d3-8f70-4c737b13e65a",
+              "llm_configuration": {},
+              "conditions": [
+                {
+                  "label": "calzado_hombre",
+                  "description": "calzado hombre"
+                },
+                {
+                  "label": "calzado_mujer",
+                  "description": "calzado mujer"
+                },
+                {
+                  "label": "calzado_ninos",
+                  "description": "calzado ninos"
+                },
+                {
+                  "label": "ropa",
+                  "description": "ropa"
+                },
+                {
+                  "label": "accesorios",
+                  "description": "accesorios"
+                },
+                {
+                  "label": "ofertas",
+                  "description": "ofertas"
+                },
+                {
+                  "label": "calzado",
+                  "description": "calzado"
+                },
+                {
+                  "label": "balones",
+                  "description": "balones"
+                },
+                {
+                  "label": "catalogo",
+                  "description": "catalogo"
+                },
+                {
+                  "label": "cambios",
+                  "description": "cambios"
+                },
+                {
+                  "label": "ubicacion",
+                  "description": "ubicacion"
+                },
+                {
+                  "label": "envios",
+                  "description": "envios"
+                },
+                {
+                  "label": "gracias",
+                  "description": "gracias"
+                },
+                {
+                  "label": "saludo_corto",
+                  "description": "saludo corto"
+                },
+                {
+                  "label": "asesor",
+                  "description": "asesor"
+                },
+                {
+                  "label": "humano",
+                  "description": "humano"
+                },
+                {
+                  "label": "menu",
+                  "description": "menu"
+                },
+                {
+                  "label": "sin_respuesta",
+                  "description": "sin respuesta"
+                },
+                {
+                  "label": "cerrar",
+                  "description": "cerrar"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "t_calzado_hombre",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 40
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Calzado hombre 👟",
+            "config": {
+              "message": "👟 *Calzado para hombre*\nMira todos los modelos con precios y tallas aquí:\nhttps://americasportbolivia.com/index.php?tipo=CALZADO&genero=HOMBRE\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_calzado_mujer",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 130
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Calzado mujer 👟",
+            "config": {
+              "message": "👟 *Calzado para mujer*\nMira todos los modelos con precios y tallas aquí:\nhttps://americasportbolivia.com/index.php?tipo=CALZADO&genero=MUJER\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_calzado_ninos",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 220
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Calzado niños 👟",
+            "config": {
+              "message": "👟 *Calzado para niños*\nMira todos los modelos con precios y tallas aquí:\nhttps://americasportbolivia.com/index.php?tipo=CALZADO&genero=NI%C2%A5OS\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_ropa",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 310
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Ropa 👕",
+            "config": {
+              "message": "👕 *Ropa deportiva*\nMira todos los modelos con precios y tallas aquí:\nhttps://americasportbolivia.com/index.php?tipo=ROPA\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_accesorios",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 400
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Accesorios ⚽",
+            "config": {
+              "message": "⚽ *Accesorios*\nMira todo aquí:\nhttps://americasportbolivia.com/index.php?tipo=ACCESORIOS\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_ofertas",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 490
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Ofertas 🔥",
+            "config": {
+              "message": "🔥 *Ofertas*\nMira todos los productos con descuento aquí:\nhttps://americasportbolivia.com/index.php?oferta=1\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_ubicacion",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 600
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Ubicación",
+            "config": {
+              "message": "📍 *America Sport*\nCalle Colón #130, Santa Cruz de la Sierra\nhttps://maps.app.goo.gl/MiKgaevYmwHoAXeU9\n\n🕘 Atendemos de lunes a sábado de 9:00 a 20:00 y domingos de 10:00 a 14:00.\n\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_calzado",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 40
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Calzado (todo)",
+            "config": {
+              "message": "👟 *Calzado*\nMira todos los modelos con precios y tallas:\nhttps://americasportbolivia.com/index.php?tipo=CALZADO\n\nPor género:\n• Hombre: https://americasportbolivia.com/index.php?tipo=CALZADO&genero=HOMBRE\n• Mujer: https://americasportbolivia.com/index.php?tipo=CALZADO&genero=MUJER\n• Niños: https://americasportbolivia.com/index.php?tipo=CALZADO&genero=NI%C2%A5OS\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_balones",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 130
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Balones",
+            "config": {
+              "message": "⚽ *Balones*\nMira todos los balones con precios aquí:\nhttps://americasportbolivia.com/index.php?familia=PELOTAS\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_catalogo",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 220
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Catálogo",
+            "config": {
+              "message": "🛒 *Catálogo America Sport*\nTodos los productos con precios, colores y tallas:\nhttps://americasportbolivia.com\n\n• Calzado: https://americasportbolivia.com/index.php?tipo=CALZADO\n• Ropa: https://americasportbolivia.com/index.php?tipo=ROPA\n• Accesorios: https://americasportbolivia.com/index.php?tipo=ACCESORIOS\n• Ofertas 🔥: https://americasportbolivia.com/index.php?oferta=1\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_cambios",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 310
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Cambios y devoluciones",
+            "config": {
+              "message": "🔄 *Cambios*\nPuedes cambiar tu producto por otro modelo *cualquier tarde* en la tienda (sin uso, con etiqueta y comprobante).\nNo hacemos devoluciones de dinero.\n\nSi te gusta algún modelo, mándanos la *captura o el enlace* con tu talla y un asesor te confirma si está disponible 🙌\nEscribe *menú* para ver otras opciones."
+            }
+          }
+        },
+        {
+          "id": "t_envios",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 940
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Envíos (avisa a un asesor)",
+            "config": {
+              "message": "🚚 ¡Sí hacemos envíos! Dentro de Santa Cruz y a otros departamentos. El costo y el tiempo dependen del destino: enseguida un asesor de America Sport se comunicará contigo para confirmarlo 🙌\nAtendemos de lunes a sábado de 9:00 a 20:00 y domingos de 10:00 a 14:00."
+            }
+          }
+        },
+        {
+          "id": "t_gracias",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 600
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Gracias",
+            "config": {
+              "message": "¡Con gusto! 🙌 Si necesitas algo más, escribe *menú* o mándanos tu consulta."
+            }
+          }
+        },
+        {
+          "id": "t_saludo_corto",
+          "type": "flow-node",
+          "position": {
+            "x": 1350,
+            "y": 700
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Saludo corto (cliente que vuelve)",
+            "config": {
+              "message": "¡Hola de nuevo! 👋 ¿En qué te ayudamos? Cuéntanos tu consulta o escribe *menú* para ver las opciones."
+            }
+          }
+        },
+        {
+          "id": "t_seguimiento",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 700
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Seguimiento",
+            "config": {
+              "message": "¡Hola de nuevo! 👋 ¿Encontraste lo que buscabas? Si te gustó algún modelo, mándanos la captura o el enlace con tu talla y un asesor te confirma. Escribe *menú* para ver las opciones."
+            }
+          }
+        },
+        {
+          "id": "t_asesor",
+          "type": "flow-node",
+          "position": {
+            "x": 1050,
+            "y": 820
+          },
+          "data": {
+            "node_type": "send_text",
+            "display_name": "Un asesor te contacta",
+            "config": {
+              "message": "¡Gracias por escribirnos! 🙌 Enseguida un asesor de America Sport se comunicará contigo.\nAtendemos de lunes a sábado de 9:00 a 20:00 y domingos de 10:00 a 14:00."
+            }
+          }
+        },
+        {
+          "id": "guardar_aviso",
+          "type": "flow-node",
+          "position": {
+            "x": 1650,
+            "y": 700
+          },
+          "data": {
+            "node_type": "function",
+            "display_name": "Aviso al panel del personal",
+            "config": {
+              "function_id": "caf03b84-6cc3-4dfd-8774-c73175018afa",
+              "save_response_to": "resultado_aviso"
+            }
+          }
+        },
+        {
+          "id": "pasar_a_humano",
+          "type": "flow-node",
+          "position": {
+            "x": 1650,
+            "y": 820
+          },
+          "data": {
+            "node_type": "handoff",
+            "display_name": "Pasa a un asesor",
+            "config": {
+              "reason": "Consulta para un asesor"
+            }
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "ruta_inicio",
+          "label": "next"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_anuncio",
+          "label": "anuncio"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "menu",
+          "label": "menu"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_calzado_hombre",
+          "label": "calzado_hombre"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_calzado_mujer",
+          "label": "calzado_mujer"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_calzado_ninos",
+          "label": "calzado_ninos"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_ropa",
+          "label": "ropa"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_accesorios",
+          "label": "accesorios"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_ofertas",
+          "label": "ofertas"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_calzado",
+          "label": "calzado"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_balones",
+          "label": "balones"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_catalogo",
+          "label": "catalogo"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_cambios",
+          "label": "cambios"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_ubicacion",
+          "label": "ubicacion"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_envios",
+          "label": "envios"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_gracias",
+          "label": "gracias"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_saludo_corto",
+          "label": "saludo_corto"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "t_asesor",
+          "label": "asesor"
+        },
+        {
+          "source": "ruta_inicio",
+          "target": "pasar_a_humano",
+          "label": "humano"
+        },
+        {
+          "source": "t_anuncio",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "menu",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "espera",
+          "target": "ruta",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_calzado_hombre",
+          "label": "calzado_hombre"
+        },
+        {
+          "source": "ruta",
+          "target": "t_calzado_mujer",
+          "label": "calzado_mujer"
+        },
+        {
+          "source": "ruta",
+          "target": "t_calzado_ninos",
+          "label": "calzado_ninos"
+        },
+        {
+          "source": "ruta",
+          "target": "t_ropa",
+          "label": "ropa"
+        },
+        {
+          "source": "ruta",
+          "target": "t_accesorios",
+          "label": "accesorios"
+        },
+        {
+          "source": "ruta",
+          "target": "t_ofertas",
+          "label": "ofertas"
+        },
+        {
+          "source": "t_calzado_hombre",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_calzado_mujer",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_calzado_ninos",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_ropa",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_accesorios",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_ofertas",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_ubicacion",
+          "label": "ubicacion"
+        },
+        {
+          "source": "t_ubicacion",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "menu",
+          "label": "menu"
+        },
+        {
+          "source": "ruta",
+          "target": "t_seguimiento",
+          "label": "sin_respuesta"
+        },
+        {
+          "source": "t_seguimiento",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_asesor",
+          "label": "asesor"
+        },
+        {
+          "source": "ruta",
+          "target": "pasar_a_humano",
+          "label": "humano"
+        },
+        {
+          "source": "ruta",
+          "target": "t_calzado",
+          "label": "calzado"
+        },
+        {
+          "source": "ruta",
+          "target": "t_balones",
+          "label": "balones"
+        },
+        {
+          "source": "ruta",
+          "target": "t_catalogo",
+          "label": "catalogo"
+        },
+        {
+          "source": "ruta",
+          "target": "t_cambios",
+          "label": "cambios"
+        },
+        {
+          "source": "t_calzado",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_balones",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_catalogo",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "t_cambios",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_gracias",
+          "label": "gracias"
+        },
+        {
+          "source": "t_gracias",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_saludo_corto",
+          "label": "saludo_corto"
+        },
+        {
+          "source": "t_saludo_corto",
+          "target": "espera",
+          "label": "next"
+        },
+        {
+          "source": "ruta",
+          "target": "t_envios",
+          "label": "envios"
+        },
+        {
+          "source": "t_envios",
+          "target": "guardar_aviso",
+          "label": "next"
+        },
+        {
+          "source": "t_asesor",
+          "target": "guardar_aviso",
+          "label": "next"
+        },
+        {
+          "source": "guardar_aviso",
+          "target": "pasar_a_humano",
+          "label": "next"
+        }
+      ]
+    }
+  }
+}

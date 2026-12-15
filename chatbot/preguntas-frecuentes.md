@@ -16,7 +16,7 @@ Mandar el enlace del modelo o de la sección (ver `enlaces-catalogo.md`). Ahí e
 Adidas, Nike, Puma, Reebok, New Balance, Under Armour, Asics, Fila, Umbro, Penalty, Kelme, Olympikus, Vans, Crocs, Havaianas y muchas más. Mandar el enlace de la marca que pidan.
 
 ## ¿Cómo puedo pagar?
-El pago es solo por **QR**. Un asesor te envía el QR al confirmar tu pedido.
+Las formas de pago te las indica un asesor al confirmar tu pedido (pasa con un asesor).
 
 ## ¿Puedo cambiar un producto?
 Sí 🙌 Puedes cambiarlo por otro modelo **cualquier tarde** en la tienda. Ten en cuenta que **no hacemos devoluciones de dinero**.
